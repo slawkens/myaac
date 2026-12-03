@@ -1278,6 +1278,7 @@ function getTopPlayers($limit = 5, $skill = POT::SKILL_LEVEL)
 				$row['online'] = $e->online_status;
 				$row['rank'] = $i + 1;
 				$row['outfit_url'] = $e->outfit_url;
+				$row['link'] = getPlayerLink($e->name, false);
 
 				unset($row['online_table']);
 
