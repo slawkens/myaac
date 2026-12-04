@@ -834,6 +834,35 @@ function get_browser_languages()
 }
 
 /**
+ * Recognizes the country of the IP address, using the provider set in
+ * core.account_country_recognize_provider.
+ *
+ * @return string|null lowercase country code (like in countries.conf.php), or null if not recognized
+ */
+function getCountryByIp(string $ip): ?string
+{
+	ini_set('default_socket_timeout', 5);
+
+	if (setting('core.account_country_recognize_provider') == 'internetdata') {
+		$headers = [];
+		$apiKey = setting('core.account_country_recognize_internetdata_key');
+		if (!empty($apiKey)) {
+			$headers[] = 'Authorization: Bearer ' . $apiKey;
+		}
+
+		$context = stream_context_create(['http' => ['header' => implode("\r\n", $headers)]]);
+		$info = json_decode(@file_get_contents('https://api.internetdata.io/' . $ip, false, $context), true);
+		$country = $info['location']['country'] ?? null;
+	}
+	else {
+		$info = json_decode(@file_get_contents('https://ipinfo.io/' . $ip . '/geo'), true);
+		$country = $info['country'] ?? null;
+	}
+
+	return (is_string($country) && $country !== '') ? strtolower($country) : null;
+}
+
+/**
  * Generates list of templates, according to templates/ dir.
  */
 function get_templates()
