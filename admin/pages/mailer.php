@@ -73,7 +73,7 @@ if (!empty($mail_content) && !empty($mail_subject) && empty($mail_to)) {
 		else {
 			$failed++;
 			echo '<br />';
-			error('An error occorred while sending email to <b>' . $email->email . '</b>. For Admin: More info can be found in system/logs/mailer-error.log');
+			error('An error occorred while sending email to <b>' . escapeHtml((string)$email->email) . '</b>. For Admin: More info can be found in system/logs/mailer-error.log');
 		}
 	}
 
