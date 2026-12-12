@@ -123,6 +123,13 @@ class Validator
 			return false;
 		}
 
+		// FILTER_VALIDATE_EMAIL accepts quoted local parts (RFC 5321), like "<b>x</b>"@example.com.
+		// The address is printed in several places (admin panel, mailer), so only allow a conservative format.
+		if (!preg_match('/^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+$/D', $email)) {
+			self::$lastError = 'Invalid e-mail format.';
+			return false;
+		}
+
 		$explode = explode('@', $email);
 		if(setting('core.account_mail_block_plus_sign')) {
 			if(isset($explode[0]) && (strpos($explode[0],'+') !== false)) {

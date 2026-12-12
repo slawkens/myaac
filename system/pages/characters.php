@@ -435,7 +435,7 @@ WHERE killers.death_id = '".$death['id']."' ORDER BY killers.final_hit DESC, kil
 		'canEdit' => hasFlag(FLAG_CONTENT_PLAYERS) || superAdmin()
 	));
 } else {
-	$search_errors[] = 'Character <b>' . $name . '</b> does not exist or has been deleted.';
+	$search_errors[] = 'Character <b>' . escapeHtml($name) . '</b> does not exist or has been deleted.';
 	$twig->display('error_box.html.twig', array('errors' => $search_errors));
 	$search_errors = array();
 
