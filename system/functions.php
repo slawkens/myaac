@@ -1765,8 +1765,8 @@ function removeIfFirstSlash(&$text): void
 	}
 };
 
-function escapeHtml(string $html): string {
-	return htmlspecialchars($html, ENT_QUOTES, 'UTF-8');
+function escapeHtml(?string $html): string {
+	return htmlspecialchars($html ?? '', ENT_QUOTES, 'UTF-8');
 }
 
 function getGuildNameById($id)

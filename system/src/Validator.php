@@ -121,17 +121,24 @@ class Validator
 			return false;
 		}
 
+		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+			self::$lastError = 'Invalid e-mail format.';
+			return false;
+		}
+
+		// FILTER_VALIDATE_EMAIL accepts quoted local parts (RFC 5321), like "<b>x</b>"@example.com.
+		// The address is printed in several places (admin panel, mailer), so only allow a conservative format.
+		if (!preg_match('/^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+$/D', $email)) {
+			self::$lastError = 'Invalid e-mail format.';
+			return false;
+		}
+
 		if(setting('core.account_mail_block_plus_sign')) {
 			$explode = explode('@', $email);
 			if(isset($explode[0]) && (strpos($explode[0],'+') !== false)) {
 				self::$lastError = 'Please do not use plus (+) sign in your e-mail.';
 				return false;
 			}
-		}
-
-		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-			self::$lastError = 'Invalid e-mail format.';
-			return false;
 		}
 
 		return true;

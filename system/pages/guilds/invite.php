@@ -33,7 +33,7 @@ if(empty($errors)) {
 	$guild = new OTS_Guild();
 	$guild->find($guild_name);
 	if(!$guild->isLoaded()) {
-		$errors[] = 'Guild with name <b>'.$guild_name.'</b> doesn\'t exist.';
+		$errors[] = "Guild with name <b>" . escapeHtml($guild_name) . "</b> doesn't exist.";
 	}
 }
 
@@ -44,6 +44,11 @@ if(empty($errors)) {
 	$guild_vice = false;
 	$account_players = $account_logged->getPlayersList();
 	foreach($account_players as $player) {
+		/**
+		 * @var OTS_Player $player
+		 * @var OTS_GuildRank[] $rank_list
+		 * @var OTS_GuildRank $player_rank
+		 */
 		$player_rank = $player->getRank();
 		if($player_rank->isLoaded()) {
 			foreach($rank_list as $rank_in_guild) {
@@ -77,15 +82,15 @@ if(isset($_POST['todo']) && $_POST['todo'] == 'save') {
 		$player = new OTS_Player();
 		$player->find($name);
 		if(!$player->isLoaded()) {
-			$errors[] = "Player with name <b>$name</b> doesn't exist.";
+			$errors[] = "Player with name <b>" . escapeHtml($name) . "</b> doesn't exist.";
 		} else if ($player->isDeleted()) {
-			$errors[] = "Character with name <b>$name</b> has been deleted.";
+			$errors[] = "Character with name <b>" . escapeHtml($name) . "</b> has been deleted.";
 		}
 		else
 		{
 			$rank_of_player = $player->getRank();
 			if($rank_of_player->isLoaded()) {
-				$errors[] = 'Player with name <b>' . $name . '</b> is already in guild. He must leave guild before you can invite him.';
+				$errors[] = 'Player with name <b>' . escapeHtml($name) . '</b> is already in guild. He must leave guild before you can invite him.';
 			}
 		}
 	}
@@ -106,32 +111,32 @@ if(empty($errors)) {
 
 $show = true;
 if(!empty($errors)) {
-	$twig->display('error_box.html.twig', array('errors' => $errors));
+	$twig->display('error_box.html.twig', ['errors' => $errors]);
 }
 else {
 	if(isset($_POST['todo']) && $_POST['todo'] == 'save') {
 		$guild->invite($player);
 
-		$twig->display('success.html.twig', array(
+		$twig->display('success.html.twig', [
 			'title' => 'Invite player',
 			'description' => 'Player with name <b>' . $player->getName() . '</b> has been invited to your guild.',
 			'custom_buttons' => ''
-		));
+		]);
 
 		$show = false;
 	}
 }
 
 if($show) {
-	$twig->display('success.html.twig', array(
+	$twig->display('success.html.twig', [
 		'title' => 'Invite player',
-		'description' => $twig->render('guilds.invite.html.twig', array(
+		'description' => $twig->render('guilds.invite.html.twig', [
 			'guild_name' => $guild->getName()
-		)),
+		]),
 		'custom_buttons' => ''
-	));
+	]);
 }
 
-$twig->display('guilds.back_button.html.twig', array(
+$twig->display('guilds.back_button.html.twig', [
 	'action' => getLink('guilds') . '/' . $guild_name
-));
+]);
