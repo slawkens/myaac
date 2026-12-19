@@ -30,8 +30,9 @@ if(!Validator::characterName($name)) {
 if(empty($errors)) {
 	$guild = new OTS_Guild();
 	$guild->find($guild_name);
-	if(!$guild->isLoaded())
-		$errors[] = "Guild with name <b>" . $guild_name . "</b> doesn't exist.";
+	if(!$guild->isLoaded()) {
+		$errors[] = "Guild with name <b>" . escapeHtml($guild_name) . "</b> doesn't exist.";
+	}
 }
 
 if(empty($errors)) {
@@ -41,9 +42,11 @@ if(empty($errors)) {
 	$guild_vice = false;
 	$account_players = $account_logged->getPlayersList();
 	foreach($account_players as $player) {
+		/** @var OTS_Player $player */
 		$player_rank = $player->getRank();
 		if($player_rank->isLoaded()) {
 			foreach($rank_list as $rank_in_guild) {
+				/** @var OTS_GuildRank $rank_in_guild */
 				if($rank_in_guild->getId() == $player_rank->getId()) {
 					$players_from_account_in_guild[] = $player->getName();
 					if($player_rank->getLevel() > 1) {
@@ -69,7 +72,7 @@ if(empty($errors)) {
 	$player = new OTS_Player();
 	$player->find($name);
 	if(!$player->isLoaded()) {
-		$errors[] = "Player with name <b>$name</b> doesn't exist.";
+		$errors[] = "Player with name <b>" . escapeHtml($name) . "</b> doesn't exist.";
 	}
 }
 
@@ -94,23 +97,23 @@ if(empty($errors)) {
 }
 
 if(!empty($errors)) {
-	$twig->display('error_box.html.twig', array('errors' => $errors));
+	$twig->display('error_box.html.twig', ['errors' => $errors]);
 
-	$twig->display('guilds.back_button.html.twig', array('action' => getGuildLink($guild_name, false)));
+	$twig->display('guilds.back_button.html.twig', ['action' => getGuildLink($guild_name, false)]);
 }
 else {
 	if(isset($_POST['todo']) && $_POST['todo'] == 'save') {
 		$guild->deleteInvite($player);
-		$twig->display('success.html.twig', array(
+		$twig->display('success.html.twig', [
 			'title' => 'Deleted player invitation',
 			'description' => 'Player with name <b>' . $player->getName() . '</b> has been deleted from invites list.',
-			'custom_buttons' => $twig->render('guilds.back_button.html.twig', array('action' => getGuildLink($guild_name, false)))
-		));
+			'custom_buttons' => $twig->render('guilds.back_button.html.twig', ['action' => getGuildLink($guild_name, false)])
+		]);
 	}
 	else {
-		$twig->display('guilds.delete_invite.html.twig', array(
+		$twig->display('guilds.delete_invite.html.twig', [
 			'player_name' => $player->getName(),
 			'guild_name' => $guild->getName()
-		));
+		]);
 	}
 }

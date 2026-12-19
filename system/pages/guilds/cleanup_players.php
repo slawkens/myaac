@@ -13,7 +13,9 @@ defined('MYAAC') or die('Direct access not allowed!');
 require __DIR__ . '/base.php';
 
 if(!$logged) {
-	echo "You are not logged in.";
+	$errors[] = "You are not logged in. You can't cleanup players.";
+
+	$twig->display('error_box.html.twig', ['errors' => $errors]);
 	$twig->display('guilds.back_button.html.twig');
 	return;
 }
@@ -28,6 +30,7 @@ else {
 
 if(count($players_list) > 0) {
 	foreach($players_list as $player) {
+		/** @var OTS_Player $player */
 		$player_rank = $player->getRank();
 		if($player_rank->isLoaded()) {
 			if($player_rank->isLoaded()) {
@@ -52,14 +55,14 @@ if(count($players_list) > 0) {
 	echo "<b>Deleted ranks (this ranks guilds doesn't exist [bug fix]):</b>";
 	if(!empty($deleted_ranks)) {
 		foreach ($deleted_ranks as $rank) {
-			echo "<li>" . $rank;
+			echo "<li>" . escapeHtml($rank) . "</li>";
 		}
 	}
 	echo "<BR /><BR /><b>Changed ranks of players (rank or guild of rank doesn't exist [bug fix]):</b>";
 
 	if(!empty($changed_ranks_of)) {
 		foreach ($changed_ranks_of as $name) {
-			echo "<li>" . $name;
+			echo "<li>" . escapeHtml($name) . "</li>";
 		}
 	}
 }

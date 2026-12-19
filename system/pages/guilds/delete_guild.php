@@ -21,7 +21,7 @@ if(empty($errors)) {
 	$guild = new OTS_Guild();
 	$guild->find($guild_name);
 	if(!$guild->isLoaded()) {
-		$errors[] = "Guild with name <b>$guild_name</b> doesn't exist.";
+		$errors[] = "Guild with name <b>" . escapeHtml($guild_name) . "</b> doesn't exist.";
 	}
 }
 
@@ -34,6 +34,7 @@ if(empty($errors)) {
 		$account_players = $account_logged->getPlayersList();
 
 		foreach($account_players as $player) {
+			/** @var OTS_Player $player */
 			if($guild->getOwner()->getId() == $player->getId()) {
 				$guild_vice = true;
 				$guild_leader = true;
@@ -50,16 +51,16 @@ if(empty($errors)) {
 			}
 
 			if($saved) {
-				$twig->display('success.html.twig', array(
+				$twig->display('success.html.twig', [
 					'title' => 'Guild Deleted',
-					'description' => 'Guild with name <b>'.$guild_name.'</b> has been deleted.',
+					'description' => 'Guild with name <b>' . escapeHtml($guild_name) . '</b> has been deleted.',
 					'custom_buttons' => $twig->render('guilds.back_button.html.twig')
-				));
+				]);
 			}
 			else {
-				$twig->display('guilds.delete_guild.html.twig', array(
+				$twig->display('guilds.delete_guild.html.twig', [
 					'guild' => $guild
-				));
+				]);
 			}
 		}
 		else {
@@ -72,11 +73,9 @@ if(empty($errors)) {
 }
 
 if(!empty($errors)) {
-	$twig->display('error_box.html.twig', array('errors' => $errors));
+	$twig->display('error_box.html.twig', ['errors' => $errors]);
 
-	$twig->display('guilds.back_button.html.twig', array(
+	$twig->display('guilds.back_button.html.twig', [
 		'new_line' => true
-	));
+	]);
 }
-
-?>

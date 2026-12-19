@@ -21,7 +21,7 @@ if(empty($errors)) {
 	$guild = new OTS_Guild();
 	$guild->find($guild_name);
 	if(!$guild->isLoaded()) {
-		$errors[] = 'Guild with name <b>'.$guild_name.'</b> doesn\'t exist.';
+		$errors[] = "Guild with name <b>" . escapeHtml($guild_name) . "</b> doesn't exist.";
 	}
 }
 
@@ -33,8 +33,9 @@ if(empty($errors)) {
 		$guild_leader = false;
 		$account_players = $account_logged->getPlayersList();
 
-		foreach($account_players as $player) {
-			if($guild_leader_char->getId() == $player->getId()) {
+		foreach($account_players as $_player) {
+			/** @var OTS_Player $_player */
+			if($guild_leader_char->getId() == $_player->getId()) {
 				$guild_vice = true;
 				$guild_leader = true;
 				$level_in_guild = 3;
@@ -43,6 +44,7 @@ if(empty($errors)) {
 
 		if($guild_leader) {
 			foreach($rank_list as $rank) {
+				/** @var OTS_GuildRank $rank */
 				$rank_id = $rank->getId();
 				$name = $_REQUEST[$rank_id.'_name'];
 				$level = (int) $_REQUEST[$rank_id.'_level'];
@@ -50,13 +52,13 @@ if(empty($errors)) {
 					$rank->setName($name);
 				}
 				else {
-					$errors[] = Validator::getLastError() . ' Rank ID <b>'.$rank_id.'</b>.';
+					$errors[] = Validator::getLastError() . ' Rank ID <b>' . escapeHtml($rank_id) . '</b>.';
 				}
 				if($level > 0 && $level < 4) {
 					$rank->setLevel($level);
 				}
 				else {
-					$errors[] = 'Invalid rank level. Contact with admin. Rank ID <b>'.$rank_id.'</b>.';
+					$errors[] = 'Invalid rank level. Contact with admin. Rank ID <b>' . escapeHtml($rank_id) . '</b>.';
 				}
 
 				$rank->save();
@@ -67,13 +69,11 @@ if(empty($errors)) {
 				header("Location: " . getLink('guilds') . "?action=manager&guild=".$guild->getName());
 			}
 		}
-		else
-		{
+		else {
 			$errors[] = 'You are not a leader of guild!';
 		}
 	}
-	else
-	{
+	else {
 		$errors[] = "You are not logged. You can't manage guild.";
 	}
 }
