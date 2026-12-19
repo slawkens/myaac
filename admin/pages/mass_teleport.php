@@ -52,7 +52,7 @@ if (!empty(ACTION) && isRequestMethod('post'))    {
 		if($db->hasTable('players_online')) {// tfs 1.0
 			$playersOnline = PlayerOnline::count();
 		} else {
-			$playersOnline = Player::online()->count();
+			$playersOnline = Player::online()->count(); // @phpstan-ignore-line
 		}
 
 		if ($playersOnline > 0) {

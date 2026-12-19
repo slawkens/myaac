@@ -102,7 +102,7 @@ function updateStatus()
 				$status['playersTotal'] = PlayerOnline::count();
 			}
 			else {
-				$status['playersTotal'] = Player::online()->count();
+				$status['playersTotal'] = Player::online()->count(); // @phpstan-ignore-line
 			}
 		}
 
