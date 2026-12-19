@@ -30,5 +30,10 @@
             "MyAAC\\": "system/src"
         },
         "files": ["system/src/global.php"]
+    },
+    "config": {
+        "platform": {
+            "php": "8.3"
+        }
     }
 }
