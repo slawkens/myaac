@@ -87,16 +87,16 @@ if(empty($errors) && empty($errors2)) {
 				$saved = true;
 			}
 			if($saved) {
-				$twig->display('success.html.twig', array(
+				$twig->display('success.html.twig', [
 					'title' => 'Leadership passed',
-					'description' => '<b>'.$to_player->getName().'</b> is now a Leader of <b>'.$guild_name.'</b>.',
+					'description' => '<b>' . escapeHtml($to_player->getName()) . '</b> is now a Leader of <b>' . escapeHtml($guild_name) . '</b>.',
 					'custom_buttons' => '<div style="text-align:center"><form action="' . getLink('guilds') . '/' . $guild->getName().'" METHOD=post>' . $twig->render('buttons.back.html.twig') . '</form></div>'
-				));
+				]);
 			}
 			else {
-				$twig->display('guilds.pass_leadership.html.twig', array(
+				$twig->display('guilds.pass_leadership.html.twig', [
 					'guild' => $guild
-				));
+				]);
 			}
 		}
 		else {
@@ -108,7 +108,7 @@ if(empty($errors) && empty($errors2)) {
 	}
 }
 if(empty($errors) && !empty($errors2)) {
-	$twig->display('error_box.html.twig', array('errors' => $errors2));
+	$twig->display('error_box.html.twig', ['errors' => $errors2]);
 
 	echo '<br/><div style="text-align:center"><form action="' . getLink('guilds') . '?guild='.$guild->getName().'&action=pass_leadership" method="post">' . $twig->render('buttons.back.html.twig') . '</form></div>';
 }
@@ -116,7 +116,7 @@ if(!empty($errors)) {
 	if(!empty($errors2)) {
 		$errors = array_merge($errors, $errors2);
 	}
-	$twig->display('error_box.html.twig', array('errors' => $errors));
+	$twig->display('error_box.html.twig', ['errors' => $errors]);
 
 	echo '<br/><div style="text-align:center"><form action="' . getLink('guilds') . '" method="post">' . $twig->render('buttons.back.html.twig') . '</form></div>';
 }

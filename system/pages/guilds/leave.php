@@ -31,7 +31,7 @@ if(empty($errors)) {
 	}
 }
 
-$array_of_player_ig = array();
+$array_of_player_ig = [];
 if(empty($errors)) {
 	$guild_owner_name = $guild->getOwner()->getName();
 	if(isset($_POST['todo']) && $_POST['todo'] == 'save') {
@@ -73,12 +73,13 @@ if(empty($errors)) {
 	else
 	{
 		$account_players = $account_logged->getPlayersList();
-		foreach($account_players as $player_fac) {
-			$player_rank = $player_fac->getRank();
+		foreach($account_players as $_player) {
+			/** @var OTS_Player $_player */
+			$player_rank = $_player->getRank();
 			if($player_rank->isLoaded()) {
 				if($player_rank->getGuild()->getId() == $guild->getId()) {
-					if($guild_owner_name != $player_fac->getName()) {
-						$array_of_player_ig[] = $player_fac->getName();
+					if($guild_owner_name != $_player->getName()) {
+						$array_of_player_ig[] = $_player->getName();
 					}
 				}
 			}
@@ -87,10 +88,10 @@ if(empty($errors)) {
 }
 
 if(!empty($errors)) {
-	$twig->display('error_box.html.twig', array('errors' => $errors));
-	$twig->display('guilds.back_button.html.twig', array(
+	$twig->display('error_box.html.twig', ['errors' => $errors]);
+	$twig->display('guilds.back_button.html.twig', [
 		'action' => getLink('guilds') . '/' . $guild_name
-	));
+	]);
 }
 else
 {
@@ -108,9 +109,9 @@ else
 	{
 		sort($array_of_player_ig);
 
-		$twig->display('guilds.leave_guild.html.twig', array(
+		$twig->display('guilds.leave_guild.html.twig', [
 			'players' => $array_of_player_ig,
 			'guild_name' => $guild_name
-		));
+		]);
 	}
 }

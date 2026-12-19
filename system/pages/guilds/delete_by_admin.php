@@ -35,14 +35,14 @@ if(empty($errors)) {
 			}
 
 			if($saved) {
-				$twig->display('success.html.twig', array(
+				$twig->display('success.html.twig', [
 					'title' => 'Guild Deleted',
 					'description' => 'Guild with name <b>' . escapeHtml($guild_name) . '</b> has been deleted.',
 					'custom_buttons' => $twig->render('guilds.back_button.html.twig')
-				));
+				]);
 			}
 			else {
-				$twig->display('success.html.twig', array(
+				$twig->display('success.html.twig', [
 					'title' => 'Delete Guild',
 					'description' => 'Are you sure you want delete guild <b>' . escapeHtml($guild_name) . '</b>?<br/>
 				<form action="' . getLink('guilds') . '?guild=' . $guild->getName() . '&action=delete_by_admin" METHOD="post">
@@ -50,7 +50,7 @@ if(empty($errors)) {
 					<input type="hidden" name="todo" value="save"><input type="submit" value="Yes, delete">
 				</form>',
 					'custom_buttons' => $twig->render('guilds.back_button.html.twig')
-				));
+				]);
 			}
 		}
 		else {
@@ -62,10 +62,10 @@ if(empty($errors)) {
 	}
 }
 if(!empty($errors)) {
-	$twig->display('error_box.html.twig', array('errors' => $errors));
+	$twig->display('error_box.html.twig', ['errors' => $errors]);
 
-	$twig->display('guilds.back_button.html.twig', array(
+	$twig->display('guilds.back_button.html.twig', [
 		'new_line' => true,
 		'action' => getLink('guilds')
-	));
+	]);
 }

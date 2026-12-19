@@ -32,8 +32,9 @@ if(empty($errors)) {
 		$rank_list->orderBy('level', POT::ORDER_DESC);
 		$guild_leader = false;
 		$account_players = $account_logged->getPlayersList();
-		foreach($account_players as $player) {
-			if($guild_leader_char->getId() == $player->getId()) {
+		foreach($account_players as $_player) {
+			/** @var OTS_Player $_player */
+			if($guild_leader_char->getId() == $_player->getId()) {
 				$guild_vice = true;
 				$guild_leader = true;
 				$level_in_guild = 3;
@@ -41,10 +42,10 @@ if(empty($errors)) {
 		}
 
 		if($guild_leader) {
-			$twig->display('guilds.manager.html.twig', array(
+			$twig->display('guilds.manager.html.twig', [
 				'guild' => $guild,
 				'rank_list' => $rank_list
-			));
+			]);
 		}
 		else {
 			$errors[] = 'You are not a leader of guild <b>' . escapeHtml($guild_name) . '</b>!';
@@ -56,5 +57,5 @@ if(empty($errors)) {
 }
 
 if(!empty($errors)) {
-	$twig->display('error_box.html.twig', array('errors' => $errors));
+	$twig->display('error_box.html.twig', ['errors' => $errors]);
 }

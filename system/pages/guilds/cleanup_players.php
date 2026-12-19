@@ -13,7 +13,9 @@ defined('MYAAC') or die('Direct access not allowed!');
 require __DIR__ . '/base.php';
 
 if(!$logged) {
-	echo "You are not logged in.";
+	$errors[] = "You are not logged in. You can't cleanup players.";
+
+	$twig->display('error_box.html.twig', ['errors' => $errors]);
 	$twig->display('guilds.back_button.html.twig');
 	return;
 }
@@ -28,6 +30,7 @@ else {
 
 if(count($players_list) > 0) {
 	foreach($players_list as $player) {
+		/** @var OTS_Player $player */
 		$player_rank = $player->getRank();
 		if($player_rank->isLoaded()) {
 			if($player_rank->isLoaded()) {

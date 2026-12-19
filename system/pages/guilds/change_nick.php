@@ -14,7 +14,7 @@ require __DIR__ . '/base.php';
 
 if(!$logged) {
 	$errors[] = "You are not logged in. You can't change nick.";
-	$twig->display('error_box.html.twig', array('errors' => $errors));
+	$twig->display('error_box.html.twig', ['errors' => $errors]);
 	$twig->display('guilds.back_button.html.twig');
 	return;
 }
@@ -31,17 +31,15 @@ if(!Validator::guildName($guild_name)) {
 	$errors[] = Validator::getLastError();
 }
 
-if(empty($errors))
-{
+if(empty($errors)) {
 	$guild = new OTS_Guild();
 	$guild->find($guild_name);
 	if(!$guild->isLoaded())
 		$errors[] = 'Guild with name <b>' . escapeHtml($guild_name) . "</b> doesn't exist.";
 }
 
-if(!empty($errors))
-{
-	$twig->display('error_box.html.twig', array('errors' => $errors));
+if(!empty($errors)) {
+	$twig->display('error_box.html.twig', ['errors' => $errors]);
 	$twig->display('guilds.back_button.html.twig');
 	return;
 }
@@ -66,6 +64,7 @@ if(!count($account_players)) {
 
 if(empty($errors)) {
 	foreach($account_players as $acc_player) {
+		/** @var OTS_Player $acc_player */
 		if($acc_player->getId() == $player->getId())
 			$player_from_account = true;
 	}
@@ -90,19 +89,19 @@ if(empty($errors)) {
 			? 'Guild nick of player <b>'.$player->getName().'</b> has been removed.'
 			: 'Guild nick of player <b>'.$player->getName().'</b> changed to <b>' . escapeHtml($new_nick) . '</b>.';
 
-		$twig->display('success.html.twig', array(
+		$twig->display('success.html.twig', [
 			'title' => 'Nick Changed',
 			'description' => $description,
 			'custom_buttons' => ''
-		));
+		]);
 	}
 }
 
 if(!empty($errors)) {
-	$twig->display('error_box.html.twig', array('errors' => $errors));
+	$twig->display('error_box.html.twig', ['errors' => $errors]);
 }
 
-$twig->display('guilds.back_button.html.twig', array(
+$twig->display('guilds.back_button.html.twig', [
 	'new_line' => true,
 	'action' => getLink('guilds') . '/' . $guild->getName()
-));
+]);
