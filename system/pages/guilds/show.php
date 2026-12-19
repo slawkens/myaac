@@ -24,11 +24,11 @@ if(empty($errors)) {
 	$guild = new OTS_Guild();
 	$guild->find($guild_name);
 	if(!$guild->isLoaded())
-		$errors[] = 'Guild with name <b>'.$guild_name.'</b> doesn\'t exist.';
+		$errors[] = "Guild with name <b>" . escapeHtml($guild_name) . "</b> doesn't exist.";
 }
 
 if(!empty($errors)) {
-	$twig->display('error_box.html.twig', array('errors' => $errors));
+	$twig->display('error_box.html.twig', ['errors' => $errors]);
 	$twig->display('guilds.back_button.html.twig');
 	return;
 }
@@ -44,29 +44,33 @@ $guild_leader = false;
 $guild_vice = false;
 $level_in_guild = 0;
 
-$players_from_account_in_guild = array();
-$players_from_account_ids = array();
+/**
+ * @var OTS_Player $player
+ */
+
+$players_from_account_in_guild = [];
+$players_from_account_ids = [];
 if($logged) {
 	$account_players = $account_logged->getPlayersList();
-	foreach($account_players as $player)
-	{
+	foreach($account_players as $player) {
+		/**
+		 * @var OTS_Player $player
+		 * @var OTS_GuildRank[] $rank_list
+		 * @var OTS_GuildRank $player_rank
+		 */
 		$players_from_account_ids[] = $player->getId();
 		$player_rank = $player->getRank();
-		if($player_rank->isLoaded())
-		{
-			foreach($rank_list as $rank_in_guild)
-			{
+		if($player_rank->isLoaded()) {
+			foreach($rank_list as $rank_in_guild) {
 				if($guild_owner->isLoaded() && $rank_in_guild->isLoaded() && $player_rank->isLoaded() &&
-					$rank_in_guild->getId() == $player_rank->getId())
-				{
+					$rank_in_guild->getId() == $player_rank->getId()) {
+
 					$players_from_account_in_guild[] = $player->getName();
-					if($guild_owner->getId() == $player->getId())
-					{
+					if($guild_owner->getId() == $player->getId()) {
 						$guild_vice = true;
 						$guild_leader = true;
 					}
-					else if($player_rank->getLevel() > 1)
-					{
+					else if($player_rank->getLevel() > 1) {
 						$guild_vice = true;
 						$level_in_guild = $player_rank->getLevel();
 					}
@@ -78,13 +82,15 @@ if($logged) {
 
 //show guild page
 $guild_logo = $guild->getCustomField('logo_name');
-if(empty($guild_logo) || !file_exists(GUILD_IMAGES_DIR . $guild_logo))
+if(empty($guild_logo) || !file_exists(GUILD_IMAGES_DIR . $guild_logo)) {
 	$guild_logo = "default.gif";
+}
 
 $description = $guild->getCustomField('description');
-$description_with_lines = str_replace(array("\r\n", "\n", "\r"), '<br />', $description, $count);
-if($count < setting('core.guild_description_lines_limit'))
+$description_with_lines = str_replace(["\r\n", "\n", "\r"], '<br />', $description, $count);
+if($count < setting('core.guild_description_lines_limit')) {
 	$description = nl2br($description);
+}
 //$description = $description_with_lines;
 
 $guild_owner = $guild->getOwner();
@@ -96,20 +102,17 @@ if ($db->hasColumn('players', 'deletion')) {
 	$deletedColumn = 'deletion';
 }
 
-$guild_members = array();
-foreach($rank_list as $rank)
-{
+$guild_members = [];
+foreach($rank_list as $rank) {
 	if($db->hasTable(GUILD_MEMBERS_TABLE))
 		$players_with_rank = $db->query('SELECT `players`.`id` as `id`, `' . GUILD_MEMBERS_TABLE . '`.`rank_id` as `rank_id` FROM `players`, `' . GUILD_MEMBERS_TABLE . '` WHERE `' . GUILD_MEMBERS_TABLE . '`.`rank_id` = ' . $rank->getId() . ' AND `players`.`id` = `' . GUILD_MEMBERS_TABLE . '`.`player_id` AND `' . $deletedColumn . '` = 0 ORDER BY `name`;');
 	else if($db->hasColumn('players', 'rank_id'))
 		$players_with_rank = $db->query('SELECT `id`, `rank_id` FROM `players` WHERE `rank_id` = ' . $rank->getId() . ' AND `' . $deletedColumn . '` = 0;');
 
 	$players_with_rank_number = $players_with_rank->rowCount();
-	if($players_with_rank_number > 0)
-	{
-		$members = array();
-		foreach($players_with_rank as $result)
-		{
+	if($players_with_rank_number > 0) {
+		$members = [];
+		foreach($players_with_rank as $result) {
 			$player = new OTS_Player();
 			$player->load($result['id']);
 			if(!$player->isLoaded())
@@ -118,11 +121,11 @@ foreach($rank_list as $rank)
 			$members[] = $player;
 		}
 
-		$guild_members[] = array(
+		$guild_members[] = [
 			'rank_name' => $rank->getName(),
 			'rank_level' => $rank->getLevel(),
 			'members' => $members
-		);
+		];
 	}
 }
 
@@ -150,7 +153,7 @@ if ($db->hasTableAndColumns('guild_invites', ['player_id'])) {
 
 $useGuildNick = $db->hasTable('guild_members') || $db->hasTable('guild_membership') || $db->hasColumn('players', 'guildnick');
 
-$twig->display('guilds.view.html.twig', array(
+$twig->display('guilds.view.html.twig', [
 	'logo' => $guild_logo,
 	'guild' => $guild,
 	'guild_id' => $guild->getId(),
@@ -167,4 +170,4 @@ $twig->display('guilds.view.html.twig', array(
 	'invited_list' => $invited_list,
 	'show_accept_invite' => $show_accept_invite,
 	'useGuildNick' => $useGuildNick
-));
+]);

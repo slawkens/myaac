@@ -1137,7 +1137,7 @@ function getTopPlayers($limit = 5, $skill = POT::SKILL_LEVEL)
 
 		$query = Player::query()
 			->select($columns)
-			->withOnlineStatus()
+			->withOnline()
 			->notDeleted()
 			->where('group_id', '<', setting('core.highscores_groups_hidden'))
 			->whereNotIn('id', setting('core.highscores_ids_hidden'))
@@ -1199,6 +1199,7 @@ function getTopPlayers($limit = 5, $skill = POT::SKILL_LEVEL)
 				$row['online'] = $e->online_status;
 				$row['rank'] = $i + 1;
 				$row['outfit_url'] = $e->outfit_url;
+				$row['link'] = getPlayerLink($e->name, false);
 
 				unset($row['online_table']);
 
@@ -1591,8 +1592,8 @@ function removeIfFirstSlash(&$text): void
 	}
 };
 
-function escapeHtml(string $html): string {
-	return htmlspecialchars($html, ENT_QUOTES, 'UTF-8');
+function escapeHtml(?string $html): string {
+	return htmlspecialchars($html ?? '', ENT_QUOTES, 'UTF-8');
 }
 
 function getGuildNameById($id)
@@ -1631,7 +1632,7 @@ function displayErrorBoxWithBackButton($errors, $action = null): void
 }
 
 function makeLinksClickable($text, $blank = true) {
-	return preg_replace('!(((f|ht)tp(s)?://)[-a-zA-Zа-яА-Я()0-9@:%_+.~#?&;//=]+)!i', '<a href="$1"' . (!$blank ?: ' target="_blank"') . '>$1</a>', $text);
+	return preg_replace('!(((f|ht)tp(s)?://)[-a-zA-Zа-яА-Я0-9@:%_+.~#?&;//=]+)!i', '<a href="$1"' . (!$blank ?: ' target="_blank"') . '>$1</a>', $text);
 }
 
 function isRequestMethod(string $method): bool {

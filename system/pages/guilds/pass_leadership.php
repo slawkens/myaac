@@ -22,7 +22,7 @@ if(empty($errors)) {
 	$guild = new OTS_Guild();
 	$guild->find($guild_name);
 	if(!$guild->isLoaded()) {
-		$errors[] = "Guild with name <b>" . $guild_name . "</b> doesn't exist.";
+		$errors[] = "Guild with name <b>" . escapeHtml($guild_name) . "</b> doesn't exist.";
 	}
 }
 
@@ -36,9 +36,9 @@ if(empty($errors)) {
 			$to_player = new OTS_Player();
 			$to_player->find($pass_to);
 			if(!$to_player->isLoaded()) {
-				$errors2[] = 'Player with name <b>'.$pass_to.'</b> doesn\'t exist.';
+				$errors2[] = "Player with name <b>" . escapeHtml($pass_to) . "</b> doesn't exist.";
 			} else if ($to_player->isDeleted()) {
-				$errors2[] = "Character with name <b>$pass_to</b> has been deleted.";
+				$errors2[] = "Character with name <b>" . escapeHtml($pass_to) . "</b> has been deleted.";
 			}
 
 			if(empty($errors2)) {
@@ -46,11 +46,11 @@ if(empty($errors)) {
 				if($to_player_rank->isLoaded()) {
 					$to_player_guild = $to_player_rank->getGuild();
 					if($to_player_guild->getId() != $guild->getId()) {
-						$errors2[] = 'Player with name <b>'.$to_player->getName().'</b> isn\'t from your guild.';
+						$errors2[] = "Player with name <b>" . escapeHtml($to_player->getName()) . "</b> isn't from your guild.";
 					}
 				}
 				else {
-					$errors2[] = 'Player with name <b>'.$to_player->getName().'</b> isn\'t from your guild.';
+					$errors2[] = "Player with name <b>" . escapeHtml($to_player->getName()) . "</b> isn't from your guild.";
 				}
 			}
 		}
@@ -87,16 +87,16 @@ if(empty($errors) && empty($errors2)) {
 				$saved = true;
 			}
 			if($saved) {
-				$twig->display('success.html.twig', array(
+				$twig->display('success.html.twig', [
 					'title' => 'Leadership passed',
-					'description' => '<b>'.$to_player->getName().'</b> is now a Leader of <b>'.$guild_name.'</b>.',
+					'description' => '<b>' . escapeHtml($to_player->getName()) . '</b> is now a Leader of <b>' . escapeHtml($guild_name) . '</b>.',
 					'custom_buttons' => '<div style="text-align:center"><form action="' . getLink('guilds') . '/' . $guild->getName().'" METHOD=post>' . $twig->render('buttons.back.html.twig') . '</form></div>'
-				));
+				]);
 			}
 			else {
-				$twig->display('guilds.pass_leadership.html.twig', array(
+				$twig->display('guilds.pass_leadership.html.twig', [
 					'guild' => $guild
-				));
+				]);
 			}
 		}
 		else {
@@ -108,7 +108,7 @@ if(empty($errors) && empty($errors2)) {
 	}
 }
 if(empty($errors) && !empty($errors2)) {
-	$twig->display('error_box.html.twig', array('errors' => $errors2));
+	$twig->display('error_box.html.twig', ['errors' => $errors2]);
 
 	echo '<br/><div style="text-align:center"><form action="' . getLink('guilds') . '?guild='.$guild->getName().'&action=pass_leadership" method="post">' . $twig->render('buttons.back.html.twig') . '</form></div>';
 }
@@ -116,7 +116,7 @@ if(!empty($errors)) {
 	if(!empty($errors2)) {
 		$errors = array_merge($errors, $errors2);
 	}
-	$twig->display('error_box.html.twig', array('errors' => $errors));
+	$twig->display('error_box.html.twig', ['errors' => $errors]);
 
 	echo '<br/><div style="text-align:center"><form action="' . getLink('guilds') . '" method="post">' . $twig->render('buttons.back.html.twig') . '</form></div>';
 }

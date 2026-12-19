@@ -21,7 +21,7 @@ if(empty($errors)) {
 	$guild = new OTS_Guild();
 	$guild->find($guild_name);
 	if(!$guild->isLoaded()) {
-		$errors[] = 'Guild with name <b>'.$guild_name.'</b> doesn\'t exist.';
+		$errors[] = "Guild with name <b>" . escapeHtml($guild_name) . "</b> doesn't exist.";
 	}
 }
 
@@ -31,8 +31,10 @@ if(empty($errors)) {
 		$rank_list = $guild->getGuildRanksList();
 		$rank_list->orderBy('level', POT::ORDER_DESC);
 		$guild_leader = false;
+
 		$account_players = $account_logged->getPlayersList();
 		foreach($account_players as $player) {
+			/** @var OTS_Player $player */
 			if($guild->getOwner()->getId() == $player->getId()) {
 				$guild_vice = true;
 				$guild_leader = true;
@@ -52,23 +54,24 @@ if(empty($errors)) {
 				success('Changes has been saved');
 			}
 
-			$twig->display('guilds.change_description.html.twig', array(
+			$twig->display('guilds.change_description.html.twig', [
 				'guild' => $guild
-			));
+			]);
 		}
 		else {
-			$errors[] = 'You are not a leader of guild!';
+			$errors[] = 'You are not a leader of guild <b>' . escapeHtml($guild_name) . '</b>!';
 		}
 	}
 	else {
-		$errors[] = 'You are not logged. You can\'t manage guild.';
+		$errors[] = "You are not logged. You can't manage guild.";
 	}
 }
-if(!empty($errors)) {
-	$twig->display('error_box.html.twig', array('errors' => $errors));
 
-	$twig->display('guilds.back_button.html.twig', array(
+if(!empty($errors)) {
+	$twig->display('error_box.html.twig', ['errors' => $errors]);
+
+	$twig->display('guilds.back_button.html.twig', [
 		'new_line' => true,
 		'action' => getLink('guilds')
-	));
+	]);
 }

@@ -22,7 +22,7 @@ if(empty($errors)) {
 	$guild->find($guild_name);
 
 	if(!$guild->isLoaded()) {
-		$errors[] = 'Guild with name <b>'.$guild_name.'</b> doesn\'t exist.';
+		$errors[] = "Guild with name <b>" . escapeHtml($guild_name) . "</b> doesn't exist.";
 	}
 }
 
@@ -33,6 +33,7 @@ if(empty($errors)) {
 		$account_players = $account_logged->getPlayersList();
 
 		foreach($account_players as $player) {
+			/** @var OTS_Player $player */
 			if($guild_leader_char->getId() == $player->getId()) {
 				$guild_vice = true;
 				$guild_leader = true;
@@ -47,11 +48,9 @@ if(empty($errors)) {
 			$allowed_ext = array_keys(IMAGES_MIME_TYPES);
 			$allowedExtString = 'jpg, gif, png, bmp, webp, etc.';
 
-			if(isset($_POST['todo']) && $_POST['todo'] == 'save')
-			{
+			if(isset($_POST['todo']) && $_POST['todo'] == 'save') {
 				$file = $_FILES['newlogo'];
-				if(is_uploaded_file($file['tmp_name']))
-				{
+				if(is_uploaded_file($file['tmp_name'])) {
 					if($file['size'] > $max_image_size_b) {
 						$upload_errors[] = 'Uploaded image is too big. Size: <b>'.$file['size'].' bytes</b>, Max. size: <b>'.$max_image_size_b.' bytes</b>.';
 					}
@@ -62,7 +61,7 @@ if(empty($errors)) {
 					}
 				}
 				else {
-					$upload_errors[] = 'You didn\'t send file or file is too big. Limit: <b>'.setting('core.guild_image_size_kb').' KB</b>.';
+					$upload_errors[] = "You didn't send file or file is too big. Limit: <b>" . setting('core.guild_image_size_kb') . " KB</b>.";
 				}
 
 				if(empty($upload_errors)) {
@@ -71,10 +70,9 @@ if(empty($errors)) {
 					}
 				}
 
-				if(empty($upload_errors))
-				{
+				if(empty($upload_errors)) {
 					$guild_logo = $guild->getCustomField('logo_name');
-					$guild_logo = str_replace(array('..', '/', '\\'), array('','',''), $guild->getCustomField('logo_name'));
+					$guild_logo = str_replace(['..', '/', '\\'], ['','',''], $guild->getCustomField('logo_name'));
 					if(empty($guild_logo) || !file_exists(GUILD_IMAGES_DIR . $guild_logo)) {
 						$guild_logo = "default.gif";
 					}
@@ -86,7 +84,7 @@ if(empty($errors)) {
 
 				//show errors or save file
 				if(!empty($upload_errors)) {
-					$twig->display('error_box.html.twig', array('errors' => $upload_errors));
+					$twig->display('error_box.html.twig', ['errors' => $upload_errors]);
 				}
 				else {
 					success('Logo has been changed.');
@@ -99,28 +97,28 @@ if(empty($errors)) {
 				$guild_logo = 'default.gif';
 			}
 
-			$twig->display('guilds.change_logo.html.twig', array(
+			$twig->display('guilds.change_logo.html.twig', [
 				'guild_logo' => $guild_logo,
 				'guild' => $guild,
 				'allowedExtString' => $allowedExtString,
-			));
+			]);
 
 		}
 		else {
-			$errors[] = 'You are not a leader of guild!';
+			$errors[] = 'You are not a leader of guild <b>' . escapeHtml($guild_name) . '</b>!';
 		}
 	}
 	else
 	{
-		$errors[] = 'You are not logged. You can\'t manage guild.';
+		$errors[] = "You are not logged. You can't manage guild.";
 	}
 }
-if(!empty($errors)) {
-	$twig->display('error_box.html.twig', array('errors' => $errors));
 
-	$twig->display('guilds.back_button.html.twig', array(
+if(!empty($errors)) {
+	$twig->display('error_box.html.twig', ['errors' => $errors]);
+
+	$twig->display('guilds.back_button.html.twig', [
 		'new_line' => true,
 		'action' => getLink('guilds')
-	));
+	]);
 }
-?>

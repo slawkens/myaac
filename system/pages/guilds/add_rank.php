@@ -22,14 +22,17 @@ if(empty($errors)) {
 	if(!Validator::rankName($rank_name)) {
 		$errors[] = 'Invalid rank name format.';
 	}
+
 	if(!$logged) {
 		$errors[] = 'You are not logged.';
 	}
+
 	$guild = new OTS_Guild();
 	$guild->find($guild_name);
 	if(!$guild->isLoaded()) {
-		$errors[] = 'Guild with name <b>'.$guild_name.'</b> doesn\'t exist.';
+		$errors[] = "Guild with name <b>" . escapeHtml($guild_name) . "</b> doesn't exist.";
 	}
+
 	if(empty($errors)) {
 		$guild_leader_char = $guild->getOwner();
 		$rank_list = $guild->getGuildRanksList();
@@ -38,11 +41,12 @@ if(empty($errors)) {
 		$account_players = $account_logged->getPlayersList();
 		foreach($account_players as $player) {
 			if($guild_leader_char->getId() == $player->getId()) {
-				$guild_vice = true;
+				//$guild_vice = true;
 				$guild_leader = true;
 				$level_in_guild = 3;
 			}
 		}
+
 		if($guild_leader) {
 			$new_rank = new OTS_GuildRank();
 			$new_rank->setGuild($guild);
@@ -53,23 +57,23 @@ if(empty($errors)) {
 			echo 'New rank added. Redirecting...';
 		}
 		else {
-			$errors[] = 'You are not a leader of guild!';
+			$errors[] = 'You are not a leader of guild <b>' . escapeHtml($guild_name) . '</b>!';
 		}
 	}
-	if(!empty($errors)) {
-		$twig->display('error_box.html.twig', array('errors' => $errors));
 
-		$twig->display('guilds.back_button.html.twig', array(
+	if(!empty($errors)) {
+		$twig->display('error_box.html.twig', ['errors' => $errors]);
+
+		$twig->display('guilds.back_button.html.twig', [
 			'new_line' => true,
 			'action' => getGuildLink($guild_name, false),
-		));
+		]);
 	}
 }
-else
-{
-	$twig->display('error_box.html.twig', array('errors' => $errors));
+else {
+	$twig->display('error_box.html.twig', ['errors' => $errors]);
 
-	$twig->display('guilds.back_button.html.twig', array(
+	$twig->display('guilds.back_button.html.twig', [
 			'new_line' => true
-		));
+		]);
 }
