@@ -14,25 +14,28 @@ require __DIR__ . '/base.php';
 
 if(!$logged) {
 	$errors[] = "You are not logged in. You can't change rank.";
+
+	$twig->display('error_box.html.twig', ['errors' => $errors]);
+	$twig->display('guilds.back_button.html.twig');
+
+	return;
 }
-else {
-	$guild_name = isset($_REQUEST['guild']) ? urldecode($_REQUEST['guild']) : null;
-	if(!Validator::guildName($guild_name)) {
-		$errors[] = Validator::getLastError();
+
+$guild_name = isset($_REQUEST['guild']) ? urldecode($_REQUEST['guild']) : null;
+if(!Validator::guildName($guild_name)) {
+	$errors[] = Validator::getLastError();
+}
+
+if(empty($errors)) {
+	$guild = new OTS_Guild();
+	$guild->find($guild_name);
+	if(!$guild->isLoaded()) {
+		$errors[] = "Guild with name <b>" . escapeHtml($guild_name) . "</b> doesn't exist.";
 	}
 }
 
-if(empty($errors))
-{
-	$guild = new OTS_Guild();
-	$guild->find($guild_name);
-	if(!$guild->isLoaded())
-		$errors[] = 'Guild with name <b>' . $guild_name . '</b> doesn\'t exist.';
-}
-
-if(!empty($errors))
-{
-	$twig->display('error_box.html.twig', array('errors' => $errors));
+if(!empty($errors)) {
+	$twig->display('error_box.html.twig', ['errors' => $errors]);
 	$twig->display('guilds.back_button.html.twig');
 
 	return;
@@ -44,15 +47,15 @@ $rank_list->orderBy('level', POT::ORDER_DESC);
 $guild_leader = false;
 $guild_vice = false;
 $level_in_guild = 1;
+
 $account_players = $account_logged->getPlayersList();
-foreach($account_players as $player)
-{
+foreach($account_players as $player) {
+	/** @var OTS_Player $player */
 	$player_rank = $player->getRank();
 	if($player_rank->isLoaded()) {
-		foreach($rank_list as $rank_in_guild)
-		{
-			if($rank_in_guild->getId() == $player_rank->getId())
-			{
+		foreach($rank_list as $rank_in_guild) {
+			/** @var OTS_GuildRank $rank_in_guild */
+			if($rank_in_guild->getId() == $player_rank->getId()) {
 				$players_from_account_in_guild[] = $player->getName();
 				if($player_rank->getLevel() > 1) {
 					$guild_vice = true;
@@ -78,66 +81,75 @@ if($guild_vice) {
 
 		$rank = new OTS_GuildRank();
 		$rank->load($new_rank);
-		if(!$rank->isLoaded())
+		if(!$rank->isLoaded()) {
 			$errors[] = "Rank with this ID doesn't exist.";
-		if($level_in_guild <= $rank->getLevel() && !$guild_leader)
+		}
+
+		if($level_in_guild <= $rank->getLevel() && !$guild_leader) {
 			$errors[] = "You can't set ranks with equal or higher level than your.";
+		}
 
 		if(empty($errors)) {
 			$player_to_change = new OTS_Player();
 			$player_to_change->find($player_name);
-			if(!$player_to_change->isLoaded())
-				$errors[] = "Player with name ' . $player_name . '</b> doesn't exist.";
-			else
-			{
+			if(!$player_to_change->isLoaded()) {
+				$errors[] = "Player with name <b>" . escapeHtml($player_name) . "</b> doesn't exist.";
+			}
+			else {
 				$player_in_guild = false;
-				if($guild->getName() === $player_to_change->getRank()->getGuild()->getName())
-				{
+				if($guild->getName() === $player_to_change->getRank()->getGuild()->getName()) {
 					$player_in_guild = true;
 					$player_has_lower_rank = false;
 					if($guild_leader || $player_to_change->getRank()->getLevel() < $level_in_guild)
 						$player_has_lower_rank = true;
 				}
 			}
+
 			$rank_in_guild = false;
-			foreach($rank_list as $rank_from_guild)
-				if($rank_from_guild->getId() === $rank->getId())
+			foreach($rank_list as $rank_from_guild) {
+				/** @var OTS_GuildRank $rank_from_guild */
+				if($rank_from_guild->getId() === $rank->getId()) {
 					$rank_in_guild = true;
-			if(!$player_in_guild)
+				}
+			}
+			if(!$player_in_guild) {
 				$errors[] = 'This player isn\'t in your guild.';
-			if(!$rank_in_guild)
+			}
+			if(!$rank_in_guild) {
 				$errors[] = 'This rank isn\'t in your guild.';
-			if(!$player_has_lower_rank)
+			}
+			if(!$player_has_lower_rank) {
 				$errors[] = 'This player has higher rank in guild than you. You can\'t change his/her rank.';
+			}
 		}
 
 		if(empty($errors)) {
 			$player_to_change->setRank($rank);
-			$twig->display('success.html.twig', array(
+			$twig->display('success.html.twig', [
 				'title' => 'Rank Changed',
 				'description' => 'Rank of player <b>'.$player_to_change->getName().'</b> has been changed to <b>'.$rank->getName().'</b>.',
 				'custom_buttons' => ''
-			));
+			]);
 		}
 		else {
-			$twig->display('error_box.html.twig', array('errors' => $errors));
+			$twig->display('error_box.html.twig', ['errors' => $errors]);
 		}
 	}
 
 	$result = getPlayersWithLowerRank($rank_list, $guild_leader, $db, $level_in_guild, $guild);
 
-	$twig->display('guilds.change_rank.html.twig', array(
+	$twig->display('guilds.change_rank.html.twig', [
 		'players' => $result['players'] ?? [],
 		'guild_name' => $guild->getName(),
 		'ranks' => $result['ranks']
-	));
+	]);
 }
 else {
 	echo 'Error. You are not a leader or vice leader in guild ' . $guild->getName();
-	$twig->display('guilds.back_button.html.twig', array(
+	$twig->display('guilds.back_button.html.twig', [
 		'new_line' => true,
 		'action' => getLink('guilds') . '/' . $guild->getName()
-	));
+	]);
 }
 
 /**
@@ -153,13 +165,11 @@ function getPlayersWithLowerRank($rank_list, $guild_leader, $db, $level_in_guild
 {
 	$rid = 0;
 	$sid = 0;
-	/**
-	 * @var OTS_GuildRank $rank
-	 */
-	foreach($rank_list as $rank)
-	{
-		if($guild_leader || $rank->getLevel() < $level_in_guild)
-		{
+
+	$players_with_lower_rank = $ranks = [];
+	foreach($rank_list as $rank) {
+		/** @var OTS_GuildRank $rank */
+		if($guild_leader || $rank->getLevel() < $level_in_guild) {
 			$ranks[$rid]['0'] = $rank->getId();
 			$ranks[$rid]['1'] = $rank->getName();
 			$rid++;
@@ -172,18 +182,14 @@ function getPlayersWithLowerRank($rank_list, $guild_leader, $db, $level_in_guild
 			}
 
 			$players_with_rank_number = $players_with_rank->rowCount();
-			if($players_with_rank_number > 0)
-			{
-
-				foreach($players_with_rank as $result)
-				{
+			if($players_with_rank_number > 0) {
+				foreach($players_with_rank as $result) {
 					$player = new OTS_Player();
 					$player->load($result['id']);
 					if(!$player->isLoaded())
 						continue;
 
-					if($guild_leader || $guild->getOwner()->getId() !== $player->getId())
-					{
+					if($guild_leader || $guild->getOwner()->getId() !== $player->getId()) {
 						$players_with_lower_rank[$sid][0] = $player->getName();
 						$players_with_lower_rank[$sid][1] = $player->getName().' ('.$rank->getName().')';
 						$sid++;
@@ -193,5 +199,5 @@ function getPlayersWithLowerRank($rank_list, $guild_leader, $db, $level_in_guild
 		}
 	}
 
-	return array('players' => $players_with_lower_rank, 'ranks' => $ranks);
+	return ['players' => $players_with_lower_rank, 'ranks' => $ranks];
 }
