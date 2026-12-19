@@ -23,7 +23,7 @@
  * @copyright 2024 MyAAC
  * @link      https://my-aac.org
  */
-if (version_compare(phpversion(), '8.1', '<')) die('PHP version 8.1 or higher is required.');
+if (version_compare(phpversion(), '8.3', '<')) die('PHP version 8.3 or higher is required.');
 
 const MYAAC = true;
 const MYAAC_VERSION = '2.0-beta';

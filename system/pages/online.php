@@ -87,7 +87,7 @@ $cached = Cache::remember("online_$order", setting('core.online_cache_ttl') * 60
 			'name' => getPlayerLink($player['name']),
 			'player' => $player,
 			'level' => $player['level'],
-			'vocation' => $configVocations[$player['vocation']],
+			'vocation' => $configVocations[$player['vocation']] ?? 'Unknown',
 			'skull' => $skull,
 			'country_image' => getFlagImage($player['country']),
 			'outfit' => setting('core.outfit_images_url') . '?id=' . $player['looktype'] . ($outfit_addons ? '&addons=' . $player['lookaddons'] : '') . '&head=' . $player['lookhead'] . '&body=' . $player['lookbody'] . '&legs=' . $player['looklegs'] . '&feet=' . $player['lookfeet'],
@@ -109,7 +109,9 @@ $cached = Cache::remember("online_$order", setting('core.online_cache_ttl') * 60
 					$serverRecordQuery->where('world_id', configLua('worldId'));
 				}
 
+				/** @var ServerRecord|null $result */
 				$result = $serverRecordQuery->orderByDesc('record')->first();
+
 				if ($result) {
 					$result = $result->toArray();
 				}
