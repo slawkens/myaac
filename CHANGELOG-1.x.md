@@ -2,11 +2,14 @@
 
 ## [1.9.8 - 19.12.2026]
 
-Mostly fixes to various bugs.
+Mostly fixes to various bugs, and also bump composer dependencies - PHP 8.2 is now required.
+
+This is the lowest version from PHP with security fixes, so I advice everyone to use it!
+It receives updates to end of this year, in 2027 we will slowly move to 8.3
 
 Release number **101**, wow!
 
-Compatible with PHP 8.1 - 8.5.
+Compatible with PHP 8.2 - 8.5.
 
 ### Added
 * Add 'link' attribute into getTopPlayers function (https://github.com/slawkens/myaac/commit/940c3687e0046d092c8e9a81aa0b02cb1b61bc12)
@@ -24,6 +27,12 @@ Compatible with PHP 8.1 - 8.5.
 * Highscores - Add monk sample into highscores_ids_hidden (https://github.com/slawkens/myaac/commit/0d276983aca78cf45a007b9fd0f8140929ce8134)
 * Images Upload: Don't allow svg images, as it may contain javascript (https://github.com/slawkens/myaac/commit/2e423db7cc5d99c94465840a8b7764d72f733693)
 * curl_close is deprecated in php 8.5 (https://github.com/slawkens/myaac/commit/4ed76b88f9275a030a02a652531d5b0738a234fe)
+
+### Updated
+* all composer dependencies
+* phpmailer to from 6.x to 7.x
+* illuminate/database from 10.x to 12.x
+* guzzlehttp from 7.15 to to 7.18
 
 ## [1.9.7 - 28.10.2026]
 
