@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.9.8 - 19.12.2026]
+
+Mostly fixes to various bugs.
+
+Release number **101**, wow!
+
+Compatible with PHP 8.1 - 8.5.
+
+### Added
+* Add 'link' attribute into getTopPlayers function (https://github.com/slawkens/myaac/commit/940c3687e0046d092c8e9a81aa0b02cb1b61bc12)
+
+### Fixed
+* Validator + Admin Accounts: Fix stored XSS via e-mail address and unescaped error messages (#410, #411)
+* Guilds: Validate and escape guild name in change_nick (#409), by Peter Wilfahrt (@p-w)
+* Config: Enhance database config with optional SQL host and port (#404), by @mattyx14
+* Config Lua: Trim value after comment removal in functions.php (#403), by @mattyx14
+* Settings: Fix double escape in mail signature html (https://github.com/slawkens/myaac/commit/4eb05314ee6bfd41920750881ddf2b06784f9ee6)
+* Hooks: Prevent duplicate execution/loading of hooks (https://github.com/slawkens/myaac/commit/b13bf4075f3709281a5aa06db6dfb1d2ed748cbc)
+* Monsters: Finding item id by name is now case-insensitive (https://github.com/slawkens/myaac/commit/271942fcb6537469c5e9ba5c3acd472d09ca790a)
+* Router: Fix 500 error when accessing page created through admin panel, with no access for it (https://github.com/slawkens/myaac/commit/8108e3c797eb5ee6539bcc913e0f673f98e3f20b)
+* Settings: Brackets are not part of the clickable links (https://github.com/slawkens/myaac/commit/5a61e970107590868535774b2a13c34ce024ca02)
+* Highscores - Add monk sample into highscores_ids_hidden (https://github.com/slawkens/myaac/commit/0d276983aca78cf45a007b9fd0f8140929ce8134)
+* Images Upload: Don't allow svg images, as it may contain javascript (https://github.com/slawkens/myaac/commit/2e423db7cc5d99c94465840a8b7764d72f733693)
+* curl_close is deprecated in php 8.5 (https://github.com/slawkens/myaac/commit/4ed76b88f9275a030a02a652531d5b0738a234fe)
+
 ## [1.9.7 - 28.10.2026]
 
 Especially adviced to upgrade are users who previously used v1.9.5 and v1.9.6, because an important bug fix for those versions has been introduced.
