@@ -149,8 +149,8 @@ if ($cache->enabled() && $highscoresTTL > 0) {
 }
 
 $offset = ($page - 1) * $configHighscoresPerPage;
-$query->withOnlineStatus()
-	->whereNotIn('players.id', setting('core.highscores_ids_hidden'))
+$query->whereNotIn('players.id', setting('core.highscores_ids_hidden'))
+	->withOnline()
 	->notDeleted()
 	->where('players.group_id', '<', setting('core.highscores_groups_hidden'));
 

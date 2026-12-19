@@ -1,10 +1,14 @@
 <?php
 
 namespace MyAAC\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
+ * @property int $id
  * @property string $name
  * @property int $level
  * @property int $vocation
@@ -17,6 +21,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $lookfeet
  * @property int $lookaddons
  * @property bool $online_status
+ * @property int $is_deleted
+ * @property bool $hide
+ * @property string $comment
  * @property string $vocation_name
  * @property string $outfit_url
  * @property hasOne $onlineTable
@@ -42,14 +49,6 @@ class Player extends Model {
 		'isreward' => 'integer',
 	];
 
-	public function scopeOrderBySkill($query, $value)
-	{
-		global $db;
-		$query->when($db->hasColumn('players', 'skill_fist'), function ($query) {
-
-		});
-	}
-
 	public function getVocationNameAttribute()
 	{
 		$vocation = $this->vocation;
@@ -73,7 +72,9 @@ class Player extends Model {
 		return false;
 	}
 
-	public function scopeNotDeleted($query) {
+	#[Scope]
+	protected function notDeleted(Builder $query): void
+	{
 		global $db;
 
 		$column =  'deleted';
@@ -84,7 +85,8 @@ class Player extends Model {
 		$query->where($column, 0);
 	}
 
-	public function scopeWithOnlineStatus($query)
+	#[Scope]
+	protected function withOnline(Builder $query): void
 	{
 		global $db;
 		if ($db->hasColumn('players', 'online')) {
@@ -95,6 +97,11 @@ class Player extends Model {
 				$query->with('onlineTable');
 			});
 		}
+	}
+
+	#[Scope]
+	protected function online(Builder $query): void {
+		$query->where('online', '>', 0);
 	}
 
 	public function getOutfitUrlAttribute() {
@@ -158,9 +165,5 @@ class Player extends Model {
 	public function viplist()
 	{
 		return $this->hasMany(PlayerVipList::class);
-	}
-
-	public function scopeOnline($query) {
-		$query->where('online', '>', 0);
 	}
 }

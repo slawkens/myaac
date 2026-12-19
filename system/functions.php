@@ -1181,7 +1181,7 @@ function getTopPlayers($limit = 5, $skill = 'level') {
 
 		return Player::query()
 			->select($columns)
-			->withOnlineStatus()
+			->withOnline()
 			->notDeleted()
 			->where('group_id', '<', setting('core.highscores_groups_hidden'))
 			->whereNotIn('id', setting('core.highscores_ids_hidden'))
