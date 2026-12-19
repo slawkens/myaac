@@ -114,7 +114,9 @@ $cached = Cache::remember("online_$order", setting('core.online_cache_ttl') * 60
 					$serverRecordQuery->where('world_id', configLua('worldId'));
 				}
 
+				/** @var ServerRecord|null $result */
 				$result = $serverRecordQuery->orderByDesc('record')->first();
+
 				if ($result) {
 					$result = $result->toArray();
 				}
