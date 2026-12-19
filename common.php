@@ -26,7 +26,7 @@
 if (version_compare(phpversion(), '8.3', '<')) die('PHP version 8.3 or higher is required.');
 
 const MYAAC = true;
-const MYAAC_VERSION = '1.9.8';
+const MYAAC_VERSION = '1.10.0';
 const DATABASE_VERSION = 46;
 const TABLE_PREFIX = 'myaac_';
 define('START_TIME', microtime(true));

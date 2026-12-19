@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.9.8 - 19.12.2026]
+## [1.10.0 - 20.12.2026]
 
 Mostly fixes to various bugs and also bump composer dependencies - PHP 8.3 is now required.
 
