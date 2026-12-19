@@ -27,7 +27,7 @@ if(empty($errors)) {
 	$guild = new OTS_Guild();
 	$guild->find($guild_name);
 	if(!$guild->isLoaded()) {
-		$errors[] = "Guild with name <b>$guild_name</b> doesn't exist.";
+		$errors[] = "Guild with name <b>" . escapeHtml($guild_name) . "</b> doesn't exist.";
 	}
 }
 
@@ -40,13 +40,13 @@ if(isset($_POST['todo']) && $_POST['todo'] == 'save') {
 		$player = new OTS_Player();
 		$player->find($name);
 		if(!$player->isLoaded()) {
-			$errors[] = 'Player with name <b>'.$name.'</b> doesn\'t exist.';
+			$errors[] = "Player with name <b>" . escapeHtml($name) . "</b> doesn't exist.";
 		}else if ($player->getAccountID() != $account_logged->getId()) {
-			$errors[] = 'Character with name <b> ' . $name. ' </b> is not in your account.';
+			$errors[] = 'Character with name <b>' . escapeHtml($name) . '</b> is not in your account.';
 		}else if ($player->getRank()->isLoaded()){
-			$errors[] = 'Character with name <b>'.$name.'</b> is already in guild. You must leave guild before you join other guild.';
+			$errors[] = 'Character with name <b>' . escapeHtml($name) . '</b> is already in guild. You must leave guild before you join other guild.';
 		} else if ($player->isDeleted()) {
-			$errors[] = "Character with name <b>$name</b> has been deleted.";
+			$errors[] = 'Character with name <b>' . escapeHtml($name) . '</b> has been deleted.';
 		}
 	}
 }
@@ -66,7 +66,7 @@ if(isset($_POST['todo']) && $_POST['todo'] == 'save') {
 		}
 
 		if(!$is_invited) {
-			$errors[] = 'Character '.$player->getName() .' isn\'t invited to guild <b>'.$guild->getName().'</b>.';
+			$errors[] = "Character " . escapeHtml($player->getName()) . " isn't invited to guild <b>" . escapeHtml($guild->getName()) . "</b>.";
 		}
 	}
 }
@@ -91,7 +91,7 @@ else
 		}
 
 		if(!$acc_invited) {
-			$errors[] = "Any character from your account isn't invited to <b>" . $guild->getName() . "</b>.";
+			$errors[] = "Any character from your account isn't invited to <b>" . escapeHtml($guild_name) . "</b>.";
 		}
 	}
 }
@@ -108,7 +108,7 @@ else {
 		$guild->acceptInvite($player);
 		$twig->display('success.html.twig', array(
 			'title' => 'Accept invitation',
-			'description' => 'Player with name <b>'.$player->getName().'</b> has been added to guild <b>'.$guild->getName() . '</b>.',
+			'description' => 'Player with name <b>' . escapeHtml($player->getName()) . '</b> has been added to guild <b>'.escapeHtml($guild->getName()) . '</b>.',
 			'custom_buttons' => $twig->render('guilds.back_button.html.twig', array(
 				'action' => getLink('guilds') . '/' . $guild_name
 			))

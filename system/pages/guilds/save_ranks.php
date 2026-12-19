@@ -21,7 +21,7 @@ if(empty($errors)) {
 	$guild = new OTS_Guild();
 	$guild->find($guild_name);
 	if(!$guild->isLoaded()) {
-		$errors[] = 'Guild with name <b>'.$guild_name.'</b> doesn\'t exist.';
+		$errors[] = "Guild with name <b>" . escapeHtml($guild_name) . "</b> doesn't exist.";
 	}
 }
 
@@ -50,13 +50,13 @@ if(empty($errors)) {
 					$rank->setName($name);
 				}
 				else {
-					$errors[] = Validator::getLastError() . ' Rank ID <b>'.$rank_id.'</b>.';
+					$errors[] = Validator::getLastError() . ' Rank ID <b>' . escapeHtml($rank_id) . '</b>.';
 				}
 				if($level > 0 && $level < 4) {
 					$rank->setLevel($level);
 				}
 				else {
-					$errors[] = 'Invalid rank level. Contact with admin. Rank ID <b>'.$rank_id.'</b>.';
+					$errors[] = 'Invalid rank level. Contact with admin. Rank ID <b>' . escapeHtml($rank_id) . '</b>.';
 				}
 
 				$rank->save();

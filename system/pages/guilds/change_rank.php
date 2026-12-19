@@ -26,8 +26,9 @@ if(empty($errors))
 {
 	$guild = new OTS_Guild();
 	$guild->find($guild_name);
-	if(!$guild->isLoaded())
-		$errors[] = 'Guild with name <b>' . $guild_name . '</b> doesn\'t exist.';
+	if(!$guild->isLoaded()) {
+		$errors[] = "Guild with name <b>" . escapeHtml($guild_name) . "</b> doesn't exist.";
+	}
 }
 
 if(!empty($errors))
@@ -86,10 +87,10 @@ if($guild_vice) {
 		if(empty($errors)) {
 			$player_to_change = new OTS_Player();
 			$player_to_change->find($player_name);
-			if(!$player_to_change->isLoaded())
-				$errors[] = "Player with name ' . $player_name . '</b> doesn't exist.";
-			else
-			{
+			if(!$player_to_change->isLoaded()) {
+				$errors[] = "Player with name <b>" . escapeHtml($player_name) . "</b> doesn't exist.";
+			}
+			else {
 				$player_in_guild = false;
 				if($guild->getName() === $player_to_change->getRank()->getGuild()->getName())
 				{

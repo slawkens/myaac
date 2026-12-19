@@ -21,7 +21,7 @@ if(empty($errors)) {
 	$guild = new OTS_Guild();
 	$guild->find($guild_name);
 	if(!$guild->isLoaded()) {
-		$errors[] = 'Guild with name <b>' . $guild_name . '</b> doesn\'t exist.';
+		$errors[] = "Guild with name <b>" . escapeHtml($guild_name) . "</b> doesn't exist.";
 	}
 }
 
@@ -37,14 +37,14 @@ if(empty($errors)) {
 			if($saved) {
 				$twig->display('success.html.twig', array(
 					'title' => 'Guild Deleted',
-					'description' => 'Guild with name <b>' . $guild_name . '</b> has been deleted.',
+					'description' => 'Guild with name <b>' . escapeHtml($guild_name) . '</b> has been deleted.',
 					'custom_buttons' => $twig->render('guilds.back_button.html.twig')
 				));
 			}
 			else {
 				$twig->display('success.html.twig', array(
 					'title' => 'Delete Guild',
-					'description' => 'Are you sure you want delete guild <b>' . $guild_name . '</b>?<br/>
+					'description' => 'Are you sure you want delete guild <b>' . escapeHtml($guild_name) . '</b>?<br/>
 				<form action="' . getLink('guilds') . '?guild=' . $guild->getName() . '&action=delete_by_admin" METHOD="post">
 					' . csrf(true) . '
 					<input type="hidden" name="todo" value="save"><input type="submit" value="Yes, delete">

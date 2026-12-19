@@ -31,7 +31,7 @@ if(empty($errors)) {
 	$guild = new OTS_Guild();
 	$guild->find($guild_name);
 	if(!$guild->isLoaded())
-		$errors[] = "Guild with name <b>" . $guild_name . "</b> doesn't exist.";
+		$errors[] = "Guild with name <b>" . escapeHtml($guild_name) . "</b> doesn't exist.";
 }
 
 if(empty($errors)) {
@@ -69,7 +69,7 @@ if(empty($errors)) {
 	$player = new OTS_Player();
 	$player->find($name);
 	if(!$player->isLoaded()) {
-		$errors[] = "Player with name <b>$name</b> doesn't exist.";
+		$errors[] = "Player with name <b>" . escapeHtml($name) . "</b> doesn't exist.";
 	}
 }
 

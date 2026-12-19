@@ -27,7 +27,7 @@ if(empty($errors)) {
 	$guild = new OTS_Guild();
 	$guild->find($guild_name);
 	if(!$guild->isLoaded()) {
-		$errors[] = "Guild with name <b>" . $guild_name . "</b> doesn't exist.";
+		$errors[] = "Guild with name <b>" . escapeHtml($guild_name) . "</b> doesn't exist.";
 	}
 }
 
@@ -43,11 +43,11 @@ if(empty($errors)) {
 			$player = new OTS_Player();
 			$player->find($name);
 			if(!$player->isLoaded()) {
-				$errors[] = "Character <b>" . $name . "</b> doesn't exist.";
+				$errors[] = "Character <b>" . escapeHtml($name) . "</b> doesn't exist.";
 			}
 			else {
 				if($player->getAccount()->getId() != $account_logged->getId()) {
-					$errors[] = "Character <b>" . $name . "</b> isn't from your account!";
+					$errors[] = "Character <b>" . escapeHtml($name) . "</b> isn't from your account!";
 				}
 			}
 		}
@@ -56,17 +56,17 @@ if(empty($errors)) {
 			$player_loaded_rank = $player->getRank();
 			if($player_loaded_rank->isLoaded()) {
 				if($player_loaded_rank->getGuild()->getName() != $guild->getName()) {
-					$errors[] = "Character <b>" . $name . "</b> isn't from guild <b>" . $guild->getName() . "</b>.";
+					$errors[] = "Character <b>" . escapeHtml($name) . "</b> isn't from guild <b>" . escapeHtml($guild->getName()) . "</b>.";
 				}
 			}
 			else {
-				$errors[] = "Character <b>" . $name . "</b> isn't in any guild.";
+				$errors[] = "Character <b>" . escapeHtml($name) . "</b> isn't in any guild.";
 			}
 		}
 
 		if(empty($errors)) {
 			if($guild_owner_name == $player->getName()) {
-				$errors[] = "You can't leave guild. You are an owner of guild.";
+				$errors[] = "You can't leave guild. You are an owner of guild <b>" . escapeHtml($guild->getName()) . "</b>.";
 			}
 		}
 	}
@@ -96,13 +96,13 @@ else
 {
 	if(isset($_POST['todo']) && $_POST['todo'] == 'save') {
 		$player->setRank();
-		$twig->display('success.html.twig', array(
+		$twig->display('success.html.twig', [
 			'title' => 'Leave guild',
-			'description' => 'Player with name <b>'.$player->getName().'</b> leaved guild <b>'.$guild->getName().'</b>.',
-			'custom_buttons' => $twig->render('guilds.back_button.html.twig', array(
+			'description' => 'Player with name <b>' . escapeHtml($player->getName()) . '</b> leaved guild <b>' . escapeHtml($guild->getName()) . '</b>.',
+			'custom_buttons' => $twig->render('guilds.back_button.html.twig', [
 				'action' => getLink('guilds') . '/' . $guild_name
-			))
-		));
+			])
+		]);
 	}
 	else
 	{

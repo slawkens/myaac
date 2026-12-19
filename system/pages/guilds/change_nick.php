@@ -88,7 +88,7 @@ if(empty($errors)) {
 
 		$description = empty($new_nick)
 			? 'Guild nick of player <b>'.$player->getName().'</b> has been removed.'
-			: 'Guild nick of player <b>'.$player->getName().'</b> changed to <b>' . htmlentities($new_nick) . '</b>.';
+			: 'Guild nick of player <b>'.$player->getName().'</b> changed to <b>' . escapeHtml($new_nick) . '</b>.';
 
 		$twig->display('success.html.twig', array(
 			'title' => 'Nick Changed',

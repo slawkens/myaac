@@ -52,14 +52,14 @@ if(count($players_list) > 0) {
 	echo "<b>Deleted ranks (this ranks guilds doesn't exist [bug fix]):</b>";
 	if(!empty($deleted_ranks)) {
 		foreach ($deleted_ranks as $rank) {
-			echo "<li>" . $rank;
+			echo "<li>" . escapeHtml($rank) . "</li>";
 		}
 	}
 	echo "<BR /><BR /><b>Changed ranks of players (rank or guild of rank doesn't exist [bug fix]):</b>";
 
 	if(!empty($changed_ranks_of)) {
 		foreach ($changed_ranks_of as $name) {
-			echo "<li>" . $name;
+			echo "<li>" . escapeHtml($name) . "</li>";
 		}
 	}
 }

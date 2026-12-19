@@ -64,9 +64,11 @@ if(count($guilds_list) > 0)
 		}
 	}
 	echo "<b>Deleted guilds (leaders of this guilds are not members of this guild [fix bugged guilds]):</b>";
-	if(!empty($deleted_guilds))
-		foreach($deleted_guilds as $guild)
-			echo "<li>".$guild;
+	if(!empty($deleted_guilds)) {
+		foreach($deleted_guilds as $guild) {
+			echo "<li>" . escapeHtml($guild) . "</li>";
+		}
+	}
 }
 else
 	echo "0 guilds found.";

@@ -28,7 +28,7 @@ if(empty($errors)) {
 	$guild = new OTS_Guild();
 	$guild->find($guild_name);
 	if(!$guild->isLoaded()) {
-		$errors[] = 'Guild with name <b>'.$guild_name.'</b> doesn\'t exist.';
+		$errors[] = "Guild with name <b>" . escapeHtml($guild_name) . "</b> doesn't exist.";
 	}
 	if(empty($errors)) {
 		$guild_leader_char = $guild->getOwner();
@@ -38,7 +38,7 @@ if(empty($errors)) {
 		$account_players = $account_logged->getPlayersList();
 		foreach($account_players as $player) {
 			if($guild_leader_char->getId() == $player->getId()) {
-				$guild_vice = true;
+				//$guild_vice = true;
 				$guild_leader = true;
 				$level_in_guild = 3;
 			}
@@ -53,7 +53,7 @@ if(empty($errors)) {
 			echo 'New rank added. Redirecting...';
 		}
 		else {
-			$errors[] = 'You are not a leader of guild!';
+			$errors[] = 'You are not a leader of guild <b>' . escapeHtml($guild_name) . '</b>!';
 		}
 	}
 	if(!empty($errors)) {

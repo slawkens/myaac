@@ -22,7 +22,7 @@ if(empty($errors)) {
 	$guild = new OTS_Guild();
 	$guild->find($guild_name);
 	if(!$guild->isLoaded()) {
-		$errors[] = "Guild with name <b>" . $guild_name . "</b> doesn't exist.";
+		$errors[] = "Guild with name <b>" . escapeHtml($guild_name) . "</b> doesn't exist.";
 	}
 }
 
@@ -36,9 +36,9 @@ if(empty($errors)) {
 			$to_player = new OTS_Player();
 			$to_player->find($pass_to);
 			if(!$to_player->isLoaded()) {
-				$errors2[] = 'Player with name <b>'.$pass_to.'</b> doesn\'t exist.';
+				$errors2[] = "Player with name <b>" . escapeHtml($pass_to) . "</b> doesn't exist.";
 			} else if ($to_player->isDeleted()) {
-				$errors2[] = "Character with name <b>$pass_to</b> has been deleted.";
+				$errors2[] = "Character with name <b>" . escapeHtml($pass_to) . "</b> has been deleted.";
 			}
 
 			if(empty($errors2)) {
@@ -46,11 +46,11 @@ if(empty($errors)) {
 				if($to_player_rank->isLoaded()) {
 					$to_player_guild = $to_player_rank->getGuild();
 					if($to_player_guild->getId() != $guild->getId()) {
-						$errors2[] = 'Player with name <b>'.$to_player->getName().'</b> isn\'t from your guild.';
+						$errors2[] = "Player with name <b>" . escapeHtml($to_player->getName()) . "</b> isn't from your guild.";
 					}
 				}
 				else {
-					$errors2[] = 'Player with name <b>'.$to_player->getName().'</b> isn\'t from your guild.';
+					$errors2[] = "Player with name <b>" . escapeHtml($to_player->getName()) . "</b> isn't from your guild.";
 				}
 			}
 		}

@@ -64,7 +64,7 @@ if($todo == 'save')
 		$player = new OTS_Player();
 		$player->find($name);
 		if(!$player->isLoaded()) {
-			$errors[] = 'Character <b>'.$name.'</b> doesn\'t exist.';
+			$errors[] = "Character <b>" . escapeHtml($name) . "</b> doesn't exist.";
 		}
 	}
 
@@ -73,12 +73,12 @@ if($todo == 'save')
 		$guild = new OTS_Guild();
 		$guild->find($guild_name);
 		if($guild->isLoaded()) {
-			$errors[] = 'Guild <b>'.$guild_name.'</b> already exist. Select other name.';
+			$errors[] = 'Guild <b>'.escapeHtml($guild_name).'</b> already exist. Select other name.';
 		}
 	}
 
 	if(empty($errors) && $player->isDeleted()) {
-		$errors[] = "Character <b>$name</b> has been deleted.";
+		$errors[] = "Character <b>" . escapeHtml($name) . "</b> has been deleted.";
 	}
 
 	if(empty($errors))
@@ -90,16 +90,16 @@ if($todo == 'save')
 			}
 		}
 		if($bad_char) {
-			$errors[] = 'Character <b>'.$name.'</b> isn\'t on your account or is already in guild.';
+			$errors[] = "Character <b>" . escapeHtml($name) . "</b> isn't on your account or is already in guild.";
 		}
 	}
 
 	if(empty($errors)) {
 		if($player->getLevel() < setting('core.guild_need_level')) {
-			$errors[] = 'Character <b>'.$name.'</b> has too low level. To create guild you need character with level <b>' . setting('core.guild_need_level') . '</b>.';
+			$errors[] = "Character <b>" . escapeHtml($name) . "</b> has too low level. To create guild you need character with level <b>" . setting('core.guild_need_level') . "</b>.";
 		}
 		if(setting('core.guild_need_premium') && !$account_logged->isPremium() && !$freePremium) {
-			$errors[] = 'Character <b>'.$name.'</b> is on FREE account. To create guild you need PREMIUM account.';
+			$errors[] = "Character <b>" . escapeHtml($name) . "</b> is on FREE account. To create guild you need PREMIUM account.";
 		}
 	}
 }
