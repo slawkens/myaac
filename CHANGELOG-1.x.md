@@ -2,14 +2,14 @@
 
 ## [1.9.8 - 19.12.2026]
 
-Mostly fixes to various bugs, and also bump composer dependencies - PHP 8.2 is now required.
+Mostly fixes to various bugs and also bump composer dependencies - PHP 8.3 is now required.
 
-This is the lowest version from PHP with security fixes, so I advice everyone to use it!
-It receives updates to end of this year, in 2027 we will slowly move to 8.3
+This is the lowest version from PHP with security fixes, so I advice everyone to use it! Or even better - upgrade to 8.5/8.6 to be on the safe side.
+The PHP 8.3 receives security updates to the end of the next year.
 
 Release number **101**, wow!
 
-Compatible with PHP 8.2 - 8.5.
+Compatible with PHP 8.3 - 8.5.
 
 ### Added
 * Add 'link' attribute into getTopPlayers function (https://github.com/slawkens/myaac/commit/940c3687e0046d092c8e9a81aa0b02cb1b61bc12)
@@ -32,7 +32,7 @@ Compatible with PHP 8.2 - 8.5.
 * all composer dependencies
 * phpmailer to from 6.x to 7.x
 * illuminate/database from 10.x to 12.x
-* guzzlehttp from 7.15 to to 7.18
+* guzzlehttp from 7.15 to 7.18
 
 ## [1.9.7 - 28.10.2026]
 
