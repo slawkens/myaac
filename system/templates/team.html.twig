@@ -25,7 +25,7 @@
 			</td>
 			{% endif %}
 
-			{% if (setting('core.multiworld') or setting('core.team_world')) %}
+			{% if (multiworld_enabled() or setting('core.team_world')) %}
 			<td class="white">
 				<b>World</b>
 			</td>
@@ -68,7 +68,7 @@
 					</td>
 					{% endif %}
 
-					{% if (setting('core.multiworld') or setting('core.team_world')) %}
+					{% if (multiworld_enabled() or setting('core.team_world')) %}
 					<td>
 						<span><b>{{ member.world_name }}</b></span>
 					</td>
@@ -109,7 +109,7 @@
 				</td>
 				{% endif %}
 
-				{% if (setting('core.multiworld') or setting('core.team_world')) %}
+				{% if (multiworld_enabled() or setting('core.team_world')) %}
 				<td class="white">
 					<b>World</b>
 				</td>
@@ -148,7 +148,7 @@
 				</td>
 				{% endif %}
 
-				{% if (setting('core.multiworld') or setting('core.team_world')) %}
+				{% if (multiworld_enabled() or setting('core.team_world')) %}
 				<td>
 					<span><b>{{ member.world_name }}</b></span>
 				</td>

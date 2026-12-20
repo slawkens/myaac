@@ -10,6 +10,15 @@
  * @link      https://my-aac.org
  */
 defined('MYAAC') or die('Direct access not allowed!');
+
+// multi-world: house ids repeat in every world, so the page shows one world
+$houseWorld = null;
+$houseWorldSql = '';
+if (\MyAAC\MultiWorld::enabled() && $db->hasColumn('houses', 'world_id')) {
+	$houseWorld = \MyAAC\MultiWorld::selected() ?? array_key_first(\MyAAC\MultiWorld::worlds());
+	$houseWorldSql = ' AND `houses`.`world_id` = ' . (int)$houseWorld;
+	$twig->display('world.select.html.twig', ['allow_all' => false, 'current' => $houseWorld]);
+}
 $title = 'Houses';
 
 $errors = array();
@@ -36,7 +45,7 @@ if(isset($_REQUEST['name']) || isset($_REQUEST['house']))
 	$beds = array("", "one", "two", "three", "fourth", "fifth");
 	$houseName = urldecode($requestName);
 	$houseId = (Validator::number($requestName) ? $requestName : -1);
-	$selectHouse = $db->query('SELECT * FROM ' . $db->tableName('houses') . ' WHERE ' . $db->fieldName('name') . ' LIKE ' . $db->quote($houseName) . ' OR `id` = ' . $db->quote($houseId));
+	$selectHouse = $db->query('SELECT * FROM ' . $db->tableName('houses') . ' WHERE (' . $db->fieldName('name') . ' LIKE ' . $db->quote($houseName) . ' OR `id` = ' . $db->quote($houseId) . ')' . $houseWorldSql);
 
 	$house = array();
 	if($selectHouse->rowCount() > 0)
@@ -159,7 +168,7 @@ if(isset($_POST['town']) && isset($_POST['state']) && isset($_POST['order']) && 
 		}
 	}
 
-	$houses_info = $db->query('SELECT * FROM `houses` WHERE ' . $whereby. ' ORDER BY ' . $orderby);
+	$houses_info = $db->query('SELECT * FROM `houses` WHERE ' . $whereby . $houseWorldSql . ' ORDER BY ' . $orderby);
 
 	$players_info = $db->query("SELECT `houses`.`id` AS `houseid` , `players`.`name` AS `ownername` FROM `houses` , `players` , `accounts` WHERE `players`.`id` = `houses`.`owner` AND `accounts`.`id` = `players`.`account_id`");
 	$players = array();

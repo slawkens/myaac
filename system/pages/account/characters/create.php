@@ -26,6 +26,7 @@ $character_name = isset($_POST['name']) ? stripslashes($_POST['name']) : null;
 $character_sex = isset($_POST['sex']) ? (int)$_POST['sex'] : null;
 $character_vocation = isset($_POST['vocation']) ? (int)$_POST['vocation'] : null;
 $character_town = isset($_POST['town']) ? (int)$_POST['town'] : null;
+$character_world = isset($_POST['world']) && $_POST['world'] !== '' ? (int)$_POST['world'] : null;
 
 if (!admin() && !empty($character_name)) {
 	$character_name = ucwords(strtolower($character_name));
@@ -37,7 +38,7 @@ $errors = array();
 if($save) {
 	$createCharacter = new CreateCharacter();
 
-	$character_created = $createCharacter->doCreate($character_name, $character_sex, $character_vocation, $character_town, $account_logged, $errors);
+	$character_created = $createCharacter->doCreate($character_name, $character_sex, $character_vocation, $character_town, $account_logged, $errors, $character_world);
 }
 
 if(count($errors) > 0) {
@@ -50,6 +51,7 @@ if(!$character_created) {
 		'sex' => $character_sex,
 		'vocation' => $character_vocation,
 		'town' => $character_town,
+		'world' => $character_world ?? \MyAAC\MultiWorld::selected(),
 		'save' => $save,
 		'errors' => $errors
 	));

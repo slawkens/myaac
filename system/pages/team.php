@@ -60,7 +60,7 @@ foreach($groupList as $id => $group)
 			'status' => setting('core.team_status') ? $member->isOnline() : null,
 			'link' => getPlayerLink($member->getName()),
 			'flag_image' => setting('core.account_country') ? getFlagImage($member->getAccount()->getCountry()) : null,
-			'world_name' => (setting('core.multiworld') || setting('core.team_world')) ? getWorldName($member->getWorldId()) : null,
+			'world_name' => (\MyAAC\MultiWorld::enabled() || setting('core.team_world')) ? getWorldName($member->getWorldId()) : null,
 			'last_login' => setting('core.team_lastlogin') ? $lastLogin : null
 		);
 	}

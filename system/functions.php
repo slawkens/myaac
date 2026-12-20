@@ -113,6 +113,10 @@ function getPlayerLink($name, $generate = true, bool $colored = false): string
 	$name = $player->getName();
 
 	$url = BASE_URL . (setting('core.friendly_urls') ? '' : 'index.php/') . 'characters/' . urlencode($name);
+	if (\MyAAC\MultiWorld::enabled()) {
+		// names repeat across worlds: the link names the world
+		$url .= '?world=' . (int)$player->getWorldId();
+	}
 
 	if ($colored) {
 		$name = '<span style="color: ' . ($player->isOnline() ? 'green' : 'red') . ';">' . $name . '</span>';
@@ -884,6 +888,10 @@ function get_plugins($disabled = false): array
 function getWorldName($id)
 {
 	global $config;
+	if (\MyAAC\MultiWorld::exists($id)) {
+		return \MyAAC\MultiWorld::name($id);
+	}
+
 	if(isset($config['worlds'][$id]))
 		return $config['worlds'][$id];
 
