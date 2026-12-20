@@ -111,6 +111,10 @@ function getPlayerLink($name, $generate = true, bool $colored = false): string
 	$name = $player->getName();
 
 	$url = BASE_URL . (setting('core.friendly_urls') ? '' : 'index.php/') . 'characters/' . urlencode($name);
+	if (\MyAAC\MultiWorld::enabled()) {
+		// names repeat across worlds: the link names the world
+		$url .= '?world=' . (int)$player->getWorldId();
+	}
 
 	if ($colored) {
 		$name = '<span style="color: ' . ($player->isOnline() ? 'green' : 'red') . ';">' . $name . '</span>';
@@ -882,6 +886,10 @@ function get_plugins($disabled = false): array
 function getWorldName($id)
 {
 	global $config;
+	if (\MyAAC\MultiWorld::exists($id)) {
+		return \MyAAC\MultiWorld::name($id);
+	}
+
 	if(isset($config['worlds'][$id]))
 		return $config['worlds'][$id];
 
@@ -1069,9 +1077,12 @@ function load_config_lua($filename)
 					}
 					else
 					{
-						foreach($result as $tmp_key => $tmp_value) { // load values defined by other keys, like: dailyFragsToBlackSkull = dailyFragsToRedSkull
-							$value = str_replace($tmp_key, $tmp_value, $value);
-						}
+						// load values defined by other keys, like: dailyFragsToBlackSkull = dailyFragsToRedSkull
+						// or worldName = serverName. Whole identifiers only, and as PHP literals, so a
+						// string value stays a string and a key never replaces part of another one.
+						$value = preg_replace_callback('/\b[A-Za-z_][A-Za-z0-9_]*\b/', function ($match) use ($result) {
+							return array_key_exists($match[0], $result) ? var_export($result[$match[0]], true) : $match[0];
+						}, $value);
 
 						try {
 							$ret = eval("return $value;");

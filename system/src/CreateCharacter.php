@@ -21,7 +21,7 @@ class CreateCharacter
 	 * @param $errors
 	 * @return bool
 	 */
-	public function checkName($name, &$errors)
+	public function checkName($name, &$errors, ?int $world = null)
 	{
 		if (!\Validator::characterName($name)) {
 			$errors['name'] = \Validator::getLastError();
@@ -33,8 +33,13 @@ class CreateCharacter
 			return false;
 		}
 
-		if(Player::where('name', '=', $name)->exists()) {
-			$errors['name'] = 'Character with this name already exist.';
+		$exists = Player::where('name', '=', $name);
+		if (MultiWorld::enabled() && $world !== null) {
+			// names are unique per world
+			$exists->where('world_id', $world);
+		}
+		if($exists->exists()) {
+			$errors['name'] = 'Character with this name already exist' . (MultiWorld::enabled() && $world !== null ? ' in ' . MultiWorld::name($world) : '') . '.';
 			return false;
 		}
 
@@ -49,9 +54,22 @@ class CreateCharacter
 	 * @param array $errors
 	 * @return bool
 	 */
-	public function check($name, $sex, ?int &$vocation, ?int &$town, &$errors)
+	public function check($name, $sex, ?int &$vocation, ?int &$town, &$errors, ?int &$world = null)
 	{
-		$this->checkName($name, $errors);
+		if (MultiWorld::enabled()) {
+			if ($world === null) {
+				$errors['world'] = 'Please select a world for your character.';
+			}
+			elseif (!MultiWorld::exists($world)) {
+				$errors['world'] = 'Please select a valid world.';
+				$world = null;
+			}
+		}
+		else {
+			$world = null;
+		}
+
+		$this->checkName($name, $errors, $world);
 
 		if(empty($sex) && $sex != "0") {
 			$errors['sex'] = 'Please select the sex for your character!';
@@ -106,17 +124,23 @@ class CreateCharacter
 	 * @return bool
 	 * @throws \E_OTS_NotLoaded
 	 */
-	public function doCreate($name, $sex, $vocation, $town, $account, &$errors)
+	public function doCreate($name, $sex, $vocation, $town, $account, &$errors, ?int $world = null)
 	{
-		if(!$this->check($name, $sex, $vocation, $town, $errors)) {
+		if(!$this->check($name, $sex, $vocation, $town, $errors, $world)) {
 			return false;
 		}
 
 		if(empty($errors))
 		{
-			$number_of_players_on_account = $account->getPlayersList(true)->count();
+			if ($world !== null) {
+				// the limit counts the characters of the chosen world
+				$number_of_players_on_account = Player::where('account_id', $account->getId())->where('world_id', $world)->count();
+			}
+			else {
+				$number_of_players_on_account = $account->getPlayersList(true)->count();
+			}
 			if($number_of_players_on_account >= setting('core.characters_per_account'))
-				$errors[] = 'You have too many characters on your account <b>('.$number_of_players_on_account . '/' . setting('core.characters_per_account') . ')</b>!';
+				$errors[] = 'You have too many characters on your account' . ($world !== null ? ' in ' . MultiWorld::name($world) : '') . ' <b>('.$number_of_players_on_account . '/' . setting('core.characters_per_account') . ')</b>!';
 		}
 
 		if(empty($errors))
@@ -140,6 +164,9 @@ class CreateCharacter
 		$player = new \OTS_Player();
 		$player->setName($name);
 		$player->setAccount($account);
+		if ($world !== null) {
+			$player->setWorldId($world);
+		}
 		$player->setGroupId(1);
 		$player->setSex($sex);
 		$player->setVocation($playerSample->getVocation());
@@ -205,9 +232,10 @@ class CreateCharacter
 
 		$player->save();
 		$player->setCustomField('created', time());
+		$playerId = $player->getId();
 
 		$player = new \OTS_Player();
-		$player->find($name);
+		$player->load($playerId);
 
 		if(!$player->isLoaded()) {
 			error("Error. Can't create character. Probably problem with database. Please try again later or contact with admin.");
@@ -245,6 +273,7 @@ class CreateCharacter
 				'sex' => $sex,
 				'vocation' => $vocation,
 				'town' => $town,
+				'world' => $world,
 			]
 		)) {
 			return false;
@@ -255,7 +284,7 @@ class CreateCharacter
 			'title' => 'Character Created',
 			'description' => 'The character <b>' . $name . '</b> has been created.<br/>
 					Please select the outfit when you log in for the first time.<br/><br/>
-					<b>See you on ' . configLua('serverName') . '!</b>'
+					<b>See you on ' . ($world !== null ? MultiWorld::name($world) : configLua('serverName')) . '!</b>'
 		));
 
 		$account->logAction('Created character <b>' . $name . '</b>.');

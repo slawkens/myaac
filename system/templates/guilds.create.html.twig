@@ -19,8 +19,8 @@
 									</td>
 									<td>
 										<select name="name">
-											{% for player in players %}
-											<option>{{ player }}</option>
+											{% for id, player in players %}
+											<option value="{{ id }}">{{ player }}</option>
 											{% endfor %}
 										</select><br/>
 										<span style="font-size: 10px">(Name of leader of new guild.)</span>

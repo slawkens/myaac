@@ -80,7 +80,7 @@ if(isset($_POST['todo']) && $_POST['todo'] == 'save') {
 
 	if(empty($errors)) {
 		$player = new OTS_Player();
-		$player->find($name);
+		$player->find($name, \MyAAC\MultiWorld::enabled() ? (int)$guild->getCustomField('world_id') : null);
 		if(!$player->isLoaded()) {
 			$errors[] = "Player with name <b>" . escapeHtml($name) . "</b> doesn't exist.";
 		} else if ($player->isDeleted()) {

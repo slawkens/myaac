@@ -28,7 +28,7 @@
 
 										<td style="word-break: break-all">
 											<span{% if guild.description is not empty %} valign="top"{% endif %}>
-												<b>{{ guild.name }}</b>{% if isAdmin %}<a href="{{ getLink('guilds') }}?action=delete_by_admin&guild={{ guild.name }}"> - Delete this guild (for ADMIN only!)</a>{% endif %}
+												<b>{{ guild.name }}</b>{% if guild.world %} <small>({{ guild.world }})</small>{% endif %}{% if isAdmin %}<a href="{{ getLink('guilds') }}?action=delete_by_admin&guild={{ guild.name }}"> - Delete this guild (for ADMIN only!)</a>{% endif %}
 											</span>
 
 											{% if guild.description is not empty %}

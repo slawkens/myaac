@@ -162,3 +162,14 @@ unset($function, $filter);
 $hooks->trigger(HOOK_TWIG, ['twig' => $twig, 'twig_loader' => $twig_loader]);
 
 $twig->addGlobal('cache', $cache);
+
+// Multi-world: the worlds of the database, the visitor's choice, and the selector.
+$twig->addFunction(new TwigFunction('multiworld_enabled', fn() => \MyAAC\MultiWorld::enabled()));
+$twig->addFunction(new TwigFunction('multiworld_worlds', fn() => \MyAAC\MultiWorld::worlds()));
+$twig->addFunction(new TwigFunction('world_name', fn($id) => \MyAAC\MultiWorld::name($id)));
+$twig->addFunction(new TwigFunction('world_selected', fn() => \MyAAC\MultiWorld::selected()));
+$twig->addFunction(new TwigFunction('world_query_params', function () {
+	$params = $_GET;
+	unset($params['world']);
+	return array_filter($params, 'is_scalar');
+}));

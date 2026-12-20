@@ -153,6 +153,9 @@
 			<small style="font-weight:normal">[<a href="{{ getLink('online')}}?order=level_{{ order == 'level_asc' ? 'desc' : 'asc' }}">sort</a>]</small>
 			<img class="sortarrow" src="images/{{ order == 'level_asc' ? 'order_desc' : (order == 'level_desc' ? 'order_asc' : 'news/blank') }}.gif"/>
 		</td>
+		{% if show_world %}
+		<td style="text-align:left;width:15%"><b>World</b></td>
+		{% endif %}
 		<td style="text-align:left;width:20%">Vocation&#160;&#160;
 			<small style="font-weight:normal">[<a href="{{ getLink('online')}}?order=vocation_{{ order == 'vocation_asc' ? 'desc' : 'asc' }}">sort</a>]</small>
 			<img class="sortarrow" src="images/{{ order == 'vocation_asc' ? 'order_desc' : (order == 'vocation_desc' ? 'order_asc' : 'news/blank') }}.gif"/>
@@ -176,6 +179,9 @@
 				{{ player.name|raw }}{{ player.skull|raw }}
 			</td>
 			<td>{{ player.level }}</td>
+			{% if show_world %}
+			<td style="text-align:left">{{ player.world }}</td>
+			{% endif %}
 			<td>{{ player.vocation }}</td>
 		</tr>
 	{% endfor %}

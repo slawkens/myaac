@@ -142,10 +142,14 @@ class OTS_Guild extends OTS_Row_DAO implements IteratorAggregate, Countable
  * @param string $name Guild's name.
  * @throws PDOException On PDO operation error.
  */
-    public function find($name)
+    public function find($name, ?int $worldId = null)
     {
-        // finds player's ID
-        $id = $this->db->query('SELECT ' . $this->db->fieldName('id') . ' FROM ' . $this->db->tableName('guilds') . ' WHERE ' . $this->db->fieldName('name') . ' = ' . $this->db->quote($name) )->fetch();
+        // finds guild's ID; names are unique per world on a multi-world server
+        $world = '';
+        if ($this->db->hasColumn('guilds', 'world_id')) {
+            $world = $worldId !== null ? ' AND `world_id` = ' . (int)$worldId : ' ORDER BY `world_id`';
+        }
+        $id = $this->db->query('SELECT ' . $this->db->fieldName('id') . ' FROM ' . $this->db->tableName('guilds') . ' WHERE ' . $this->db->fieldName('name') . ' = ' . $this->db->quote($name) . $world . ' LIMIT 1')->fetch();
 
         // if anything was found
         if( isset($id['id']) )
@@ -159,6 +163,11 @@ class OTS_Guild extends OTS_Row_DAO implements IteratorAggregate, Countable
  *
  * @return bool Load state.
  */
+    public function setWorldId(int $worldId)
+    {
+        $this->data['world_id'] = $worldId;
+    }
+
     public function isLoaded()
     {
         return isset($this->data['id']);
@@ -196,7 +205,13 @@ class OTS_Guild extends OTS_Row_DAO implements IteratorAggregate, Countable
         else
         {
             // INSERT query on database
-            $this->db->exec("INSERT INTO `guilds` (`name`, `" . $ownerid . "`, `" . $creationdata . "`, `description`) VALUES (" . $this->db->quote($this->data['name']) . ", " . $this->data['ownerid'] . ", " . $this->data['creationdata'] . ", '')");
+            // the world of the guild (multi-world): the world of its leader
+            $worldColumn = $worldValue = '';
+            if (isset($this->data['world_id']) && $this->db->hasColumn('guilds', 'world_id')) {
+                $worldColumn = ', `world_id`';
+                $worldValue = ', ' . (int)$this->data['world_id'];
+            }
+            $this->db->exec("INSERT INTO `guilds` (`name`, `" . $ownerid . "`, `" . $creationdata . "`, `description`" . $worldColumn . ") VALUES (" . $this->db->quote($this->data['name']) . ", " . $this->data['ownerid'] . ", " . $this->data['creationdata'] . ", ''" . $worldValue . ")");
             // ID of new group
             $this->data['id'] = $this->db->lastInsertId();
         }

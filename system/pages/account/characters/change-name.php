@@ -65,6 +65,14 @@ else
 						$errors[] = 'This character is online.';
 					}
 
+					$taken = \MyAAC\Models\Player::where('name', $name)->where('id', '!=', $player->getId());
+					if ($db->hasColumn('players', 'world_id')) {
+						$taken->where('world_id', $player->getWorldId());
+					}
+					if ($taken->exists()) {
+						$errors[] = 'Character with this name already exist.';
+					}
+
 					if(empty($errors)) {
 						$show_form = false;
 						$old_name = $player->getName();
