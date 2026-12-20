@@ -365,7 +365,8 @@
 				<div class="TableContentContainer">
 					<table class="TableContent" width="100%">
 						<tr class="LabelH">
-							<td style="width:65%">Name</td>
+							<td style="width:{{ multiworld_enabled() ? '45' : '65' }}%">Name</td>
+							{% if multiworld_enabled() %}<td style="width:20%">World</td>{% endif %}
 							<td style="width:15%">Level</td>
 							<td style="width:7%">Status</td>
 							<td style="width:5%">&#160;</td>
@@ -377,6 +378,8 @@
 							<td>
 								<nobr>{{ i }}. {{ player.getName() }}{% if player.isDeleted() %}<span style="color: red"><b> [ DELETED ] </b></span>{% endif %}</nobr>
 							</td>
+							{% if multiworld_enabled() %}<td><nobr>{{ world_name(player.getWorldId()) }}</nobr></td>{% endif %}
+							{% if multiworld_enabled() %}<td><nobr>{{ world_name(player.getWorldId()) }}</nobr></td>{% endif %}
 							<td>
 								<nobr>{{ player.getLevel() }} {{ config.vocations[player.getVocation()] }}</nobr>
 							</td>
@@ -385,7 +388,7 @@
 							{% else %}
 							<td><span style="color: red"><b>Offline</b></span></td>
 							{% endif %}
-							<td>{% if not player.isDeleted() %}[<a href="{{ getLink('account/characters/change-comment?name=' ~ player.getName|urlencode) }}" >Edit</a>]{% endif %}</td>
+							<td>{% if not player.isDeleted() %}[<a href="{{ getLink('account/characters/change-comment?name=' ~ player.getName|urlencode ~ (multiworld_enabled() ? '&world=' ~ player.getWorldId() : '')) }}" >Edit</a>]{% endif %}</td>
 						</tr>
 						{% endfor %}
 					</table>

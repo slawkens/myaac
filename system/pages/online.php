@@ -146,6 +146,9 @@ $cached = Cache::remember("online_{$order}_" . ($world ?? 'all'), setting('core.
 $twig->display('world.select.html.twig');
 $twig->display('online.html.twig', array(
 	'show_world' => $showWorld,
+	// the status is a global of index.php, not in this page's scope
+	'worlds_status' => isset($GLOBALS['status']['worlds']) && is_string($GLOBALS['status']['worlds'])
+		? (@unserialize($GLOBALS['status']['worlds'], ['allowed_classes' => false]) ?: []) : [],
 	'players' => $cached['players'],
 	'record' => $cached['record'],
 	'vocations' => $cached['vocations'],
