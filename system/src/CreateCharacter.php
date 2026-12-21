@@ -34,12 +34,13 @@ class CreateCharacter
 		}
 
 		$exists = Player::where('name', '=', $name);
-		if (MultiWorld::enabled() && $world !== null) {
-			// names are unique per world
+		$perWorld = !MultiWorld::uniqueNames() && $world !== null;
+		if ($perWorld) {
+			// the same name may exist in another world
 			$exists->where('world_id', $world);
 		}
 		if($exists->exists()) {
-			$errors['name'] = 'Character with this name already exist' . (MultiWorld::enabled() && $world !== null ? ' in ' . MultiWorld::name($world) : '') . '.';
+			$errors['name'] = 'Character with this name already exist' . ($perWorld ? ' in ' . MultiWorld::name($world) : '') . '.';
 			return false;
 		}
 

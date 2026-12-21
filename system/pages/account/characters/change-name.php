@@ -66,7 +66,7 @@ else
 					}
 
 					$taken = \MyAAC\Models\Player::where('name', $name)->where('id', '!=', $player->getId());
-					if ($db->hasColumn('players', 'world_id')) {
+					if (!\MyAAC\MultiWorld::uniqueNames() && $db->hasColumn('players', 'world_id')) {
 						$taken->where('world_id', $player->getWorldId());
 					}
 					if ($taken->exists()) {

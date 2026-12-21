@@ -820,6 +820,12 @@ Sent by MyAAC,<br/>
 			'desc' => 'Max. number of characters per account',
 			'default' => 10,
 		],
+		'multiworld_unique_names' => [
+			'name' => 'Unique Character Names in every World',
+			'type' => 'boolean',
+			'desc' => 'Multi-world servers only. Yes: a character name can be used only once, whatever the world. No: the same name can exist in different worlds (the server must allow it)',
+			'default' => true,
+		],
 		'create_character' => [
 			'type' => 'section',
 			'title' => 'Create Character',

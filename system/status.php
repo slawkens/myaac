@@ -132,7 +132,7 @@ function updateStatus()
 			$entry = ['id' => $world['id'], 'name' => $world['name'], 'online' => false, 'players' => 0, 'playersMax' => 0];
 			$port = $world['port_status'] ?: $world['port'];
 			if ($port > 0) {
-				$ip = setting('core.status_ip') ?: ($world['ip'] ?: $status_ip);
+				$ip = setting('core.status_ip') ?: ($world['ip'] ?: '127.0.0.1');
 				$worldInfo = new OTS_ServerInfo($ip, $port);
 				$worldInfo->setTimeout(setting('core.status_timeout'));
 				$worldStatus = $worldInfo->status();

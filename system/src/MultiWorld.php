@@ -65,6 +65,15 @@ class MultiWorld
 		return self::$worlds;
 	}
 
+	/**
+	 * Whether a character name is checked against every world (the default) or only
+	 * against its own world (setting core.multiworld_unique_names off).
+	 */
+	public static function uniqueNames(): bool
+	{
+		return !self::enabled() || (bool)setting('core.multiworld_unique_names');
+	}
+
 	public static function exists($id): bool
 	{
 		return is_numeric($id) && isset(self::worlds()[(int)$id]);

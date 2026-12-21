@@ -5,8 +5,8 @@ its own game process. The worlds come from the `worlds` table (`id`, `name`, `ip
 `port`, `port_status`). Characters, houses and guilds carry a `world_id`; accounts,
 coins and premium are shared by every world.
 
-Nothing to configure: with two or more rows in `worlds` (and `players.world_id`),
-the site switches to multi-world.
+No setup needed: with two or more rows in `worlds` (and `players.world_id`), the
+site switches to multi-world. The only option is about character names (below).
 
 ## What changes
 
@@ -14,8 +14,11 @@ the site switches to multi-world.
   (`?world=<id>`, `?world=0` for every world). The choice is kept for the session.
   Houses always show one world, because house ids repeat in every world.
 - **Character creation** (account registration and Create Character) asks for the
-  world. Names are unique per world, so the same name can exist in two worlds.
-  `characters_per_account` counts the characters of the chosen world.
+  world. `characters_per_account` counts the characters of the chosen world.
+- **Character names** are unique in every world by default. A server that allows
+  the same name in different worlds can turn off *Unique Character Names in every
+  World* (`core.multiworld_unique_names`, Settings > Accounts): new names and name
+  changes are then checked in the character's own world only.
 - **Character page**: links name the world (`characters/<name>?world=<id>`). A name
   that exists in more than one world, opened without a world, lists them.
   The page shows the character's world.
