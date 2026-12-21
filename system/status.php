@@ -122,6 +122,40 @@ function updateStatus()
 		$status['clientVersion'] = $serverStatus->getClientVersion();
 	}
 
+	// Multi-world: every world answers on its own status port. The site is online
+	// while any world is, and counts the players of all of them.
+	if (\MyAAC\MultiWorld::enabled()) {
+		$worldsStatus = [];
+		$totalPlayers = 0;
+		$totalMax = 0;
+		foreach (\MyAAC\MultiWorld::worlds() as $world) {
+			$entry = ['id' => $world['id'], 'name' => $world['name'], 'online' => false, 'players' => 0, 'playersMax' => 0];
+			$port = $world['port_status'] ?: $world['port'];
+			if ($port > 0) {
+				$ip = setting('core.status_ip') ?: ($world['ip'] ?: '127.0.0.1');
+				$worldInfo = new OTS_ServerInfo($ip, $port);
+				$worldInfo->setTimeout(setting('core.status_timeout'));
+				$worldStatus = $worldInfo->status();
+				if ($worldStatus) {
+					$entry['online'] = true;
+					$entry['players'] = $worldStatus->getOnlinePlayers();
+					$entry['playersMax'] = $worldStatus->getMaxPlayers();
+				}
+			}
+			$totalPlayers += $entry['players'];
+			$totalMax += $entry['playersMax'];
+			$worldsStatus[] = $entry;
+		}
+
+		$status['worlds'] = serialize($worldsStatus);
+		if (array_filter($worldsStatus, fn($w) => $w['online'])) {
+			$status['online'] = true;
+			$status['lastCheck'] = time();
+			$status['players'] = $totalPlayers;
+			$status['playersMax'] = $totalMax;
+		}
+	}
+
 	if($cache->enabled()) {
 		$cache->set('status', serialize($status), 120);
 	}

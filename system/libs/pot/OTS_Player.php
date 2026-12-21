@@ -199,10 +199,15 @@ class OTS_Player extends OTS_Row_DAO
  * @param string $name Player's name.
  * @throws PDOException On PDO operation error.
  */
-	public function find($name)
+	public function find($name, ?int $worldId = null)
 	{
-		// finds player's ID
-		$id = $this->db->query('SELECT `id` FROM `players` WHERE `name` = ' . $this->db->quote($name) )->fetch();
+		// finds player's ID; names are unique per world on a multi-world server, so a
+		// name without a world finds the character of the lowest world
+		$world = '';
+		if ($this->db->hasColumn('players', 'world_id')) {
+			$world = $worldId !== null ? ' AND `world_id` = ' . (int)$worldId : ' ORDER BY `world_id`';
+		}
+		$id = $this->db->query('SELECT `id` FROM `players` WHERE `name` = ' . $this->db->quote($name) . $world . ' LIMIT 1')->fetch();
 
 		// if anything was found
 		if( isset($id['id']) )

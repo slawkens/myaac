@@ -35,6 +35,12 @@ if(!is_numeric($page) || $page < 1 || $page > PHP_INT_MAX) {
 
 $query = Player::query();
 
+// multi-world: one world, or every world
+$world = \MyAAC\MultiWorld::selected();
+if ($world !== null) {
+	$query->where('players.world_id', $world);
+}
+
 $configVocations = config('vocations');
 
 $vocationId = null;
@@ -131,7 +137,7 @@ $limit = $configHighscoresPerPage + 1;
 
 $highscores = [];
 $needReCache = true;
-$cacheKey = 'highscores_' . $skill . '_' . $vocation . '_' . $page . '_' . $configHighscoresPerPage;
+$cacheKey = 'highscores_' . $skill . '_' . $vocation . '_' . $page . '_' . $configHighscoresPerPage . '_' . ($world ?? 'all');
 
 $cache = Cache::getInstance();
 if ($cache->enabled() && $highscoresTTL > 0) {
@@ -214,7 +220,7 @@ if (empty($highscores)) {
 		$tmp['online'] = $row->online_status;
 		$tmp['vocation'] = $row->vocation_name;
 		$tmp['outfit_url'] = $row->outfit_url;
-		$tmp['link'] = getPlayerLink($row->name, false);
+		$tmp['link'] = getPlayerLink(\MyAAC\MultiWorld::enabled() ? (int)$row->id : $row->name, false);
 		unset($tmp['online_table']);
 
 		return $tmp;
@@ -310,6 +316,7 @@ if ($highscoresTTL > 0 && $cache->enabled()) {
 }
 
 /** @var Twig\Environment $twig */
+$twig->display('world.select.html.twig');
 $twig->display('highscores.html.twig', [
 	'highscores' => $highscores,
 	'list' => $list,
