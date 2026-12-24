@@ -772,8 +772,28 @@ Sent by MyAAC,<br/>
 		'account_country_recognize' => [
 			'name' => 'Auto Recognize Account Country',
 			'type' => 'boolean',
-			'desc' => 'should country of user be automatically recognized by his IP? This makes an external API call to http://ipinfo.io',
+			'desc' => 'should country of user be automatically recognized by his IP? This makes an external API call to the provider selected below',
 			'default' => true,
+		],
+		'account_country_recognize_provider' => [
+			'name' => 'Auto Recognize Account Country Provider',
+			'type' => 'options',
+			'options' => ['ipinfo' => 'ipinfo.io', 'internetdata' => 'InternetData'],
+			'desc' => 'Service that recognizes the country of user by his IP',
+			'default' => 'ipinfo',
+			'show_if' => [
+				'account_country_recognize', '=', 'true'
+			],
+		],
+		'account_country_recognize_internetdata_key' => [
+			'name' => 'InternetData API Key',
+			'type' => 'password',
+			'desc' => 'Optional. You can get a key at https://app.internetdata.io' . PHP_EOL
+				. 'Terms: https://internetdata.io/terms, Privacy: https://internetdata.io/privacy',
+			'default' => '',
+			'show_if' => [
+				'account_country_recognize_provider', '=', 'internetdata'
+			],
 		],
 		'account_countries_most_popular' => [
 			'name' => 'Account Countries Most Popular',
