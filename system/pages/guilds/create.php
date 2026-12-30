@@ -33,7 +33,8 @@ if(empty($errors)) {
 		if(!$player_rank->isLoaded()) {
 			if($_player->getLevel() >= setting('core.guild_need_level')) {
 				if(!setting('core.guild_need_premium') || $account_logged->isPremium() || $freePremium) {
-					$array_of_player_nig[] = $_player->getName();
+					// multi-world: the same name can be on the account in two worlds
+					$array_of_player_nig[$_player->getId()] = $_player->getName() . (\MyAAC\MultiWorld::enabled() ? ' (' . \MyAAC\MultiWorld::name($_player->getWorldId()) . ')' : '');
 				}
 			}
 		}
@@ -52,24 +53,27 @@ if($todo == 'save') {
 		$guild_name = '';
 	}
 
-	if(!Validator::characterName($name)) {
-		$errors[] = 'Invalid character name format.';
-		$name = '';
-	}
-
 	/** @var OTS_Player $player */
-
 	if(empty($errors)) {
+		// the form sends the character id (names repeat across worlds)
 		$player = new OTS_Player();
-		$player->find($name);
+		if (is_numeric($name)) {
+			$player->load((int)$name);
+		}
+		elseif (Validator::characterName($name)) {
+			$player->find($name);
+		}
 		if(!$player->isLoaded()) {
 			$errors[] = "Character <b>" . escapeHtml($name) . "</b> doesn't exist.";
+		}
+		else {
+			$name = $player->getName();
 		}
 	}
 
 	if(empty($errors)) {
 		$guild = new OTS_Guild();
-		$guild->find($guild_name);
+		$guild->find($guild_name, \MyAAC\MultiWorld::enabled() ? (int)$player->getWorldId() : null);
 		if($guild->isLoaded()) {
 			$errors[] = 'Guild <b>'.escapeHtml($guild_name).'</b> already exist. Select other name.';
 		}
@@ -81,10 +85,8 @@ if($todo == 'save') {
 
 	if(empty($errors)) {
 		$bad_char = true;
-		foreach($array_of_player_nig as $nick_from_list) {
-			if($nick_from_list == $player->getName()) {
-				$bad_char = false;
-			}
+		if (isset($array_of_player_nig[$player->getId()])) {
+			$bad_char = false;
 		}
 		if($bad_char) {
 			$errors[] = "Character <b>" . escapeHtml($name) . "</b> isn't on your account or is already in guild.";
@@ -112,6 +114,9 @@ if(isset($todo) && $todo == 'save')
 	$new_guild->setCreationData(time());
 	$new_guild->setName($guild_name);
 	$new_guild->setOwner($player);
+	if (\MyAAC\MultiWorld::enabled()) {
+		$new_guild->setWorldId((int)$player->getWorldId());
+	}
 	$new_guild->save();
 	$new_guild->setCustomField('description', setting('core.guild_description_default'));
 
@@ -148,7 +153,7 @@ if(isset($todo) && $todo == 'save')
 	]);
 }
 else {
-	sort($array_of_player_nig);
+	asort($array_of_player_nig);
 	$twig->display('guilds.create.html.twig', [
 		'players' => $array_of_player_nig
 	]);

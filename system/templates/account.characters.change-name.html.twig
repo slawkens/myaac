@@ -12,7 +12,7 @@ To change the name of a character, select a player and choose a new name.<br/>
 		<td style="width:90%;" >
 			<select form="form" id="player_id" name="player_id">
 				{% for player in account_logged.getPlayersList(false) %}
-				<option value="{{ player.getId() }}">{{ player.getName() }}</option>
+				<option value="{{ player.getId() }}">{{ player.getName() }}{% if multiworld_enabled() %} ({{ world_name(player.getWorldId()) }}){% endif %}</option>
 				{% endfor %}
 			</select>
 		</td>

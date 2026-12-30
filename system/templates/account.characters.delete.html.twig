@@ -11,6 +11,21 @@ To delete a character enter the name of the character and your password.<br/><br
 			<input type="text" form="form" id="delete_name" name="delete_name" value="" size="30" maxlength="29"/>
 		</td>
 	</tr>
+	{% if multiworld_enabled() %}
+	<tr>
+		<td class="LabelV">
+			<label for="delete_world">World:</label>
+		</td>
+		<td>
+			<select form="form" id="delete_world" name="world">
+				<option value="">Any (the name is on one world only)</option>
+				{% for w in multiworld_worlds() %}
+				<option value="{{ w.id }}">{{ w.name }}</option>
+				{% endfor %}
+			</select>
+		</td>
+	</tr>
+	{% endif %}
 	<tr>
 		<td class="LabelV">
 			<label for="delete_password">Password:</label>

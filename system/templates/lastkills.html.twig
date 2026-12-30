@@ -28,7 +28,7 @@
 								<td>
 									{{ lastkill.killers_string|raw }}
 								</td>
-								{% if config.multiworld %}
+								{% if multiworld_enabled() %}
 									<td>
 										{{ lastkill.world_id }}
 									</td>

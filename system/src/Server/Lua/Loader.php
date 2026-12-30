@@ -53,9 +53,12 @@ class Loader
 						}
 						else
 						{
-							foreach($result as $tmp_key => $tmp_value) { // load values defined by other keys, like: dailyFragsToBlackSkull = dailyFragsToRedSkull
-								$value = str_replace($tmp_key, $tmp_value, $value);
-							}
+							// load values defined by other keys, like: dailyFragsToBlackSkull = dailyFragsToRedSkull
+							// or worldName = serverName. Whole identifiers only, and as PHP literals, so a
+							// string value stays a string and a key never replaces part of another one.
+							$value = preg_replace_callback('/\b[A-Za-z_][A-Za-z0-9_]*\b/', function ($match) use ($result) {
+								return array_key_exists($match[0], $result) ? var_export($result[$match[0]], true) : $match[0];
+							}, $value);
 
 							try {
 								$ret = eval("return $value;");

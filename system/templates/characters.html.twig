@@ -30,6 +30,14 @@
 				<td>{{ flag|raw }} <span style="color: {% if player.isOnline() %}green{% else %}red{% endif %}"><b>{{ player.getName() }}</b></span>{{ oldName }}</td>
 			</tr>
 
+			{% if world_name is defined and world_name is not null %}
+			{% set rows = rows + 1 %}
+			<tr bgcolor="{{ getStyle(rows) }}">
+				<td>World:</td>
+				<td>{{ world_name }}</td>
+			</tr>
+			{% endif %}
+
 			{% set rows = rows + 1 %}
 			<tr bgcolor="{{ getStyle(rows) }}">
 				<td>Sex:</td>

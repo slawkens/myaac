@@ -236,6 +236,24 @@
 
 								{{ hook('HOOK_ACCOUNT_CREATE_AFTER_TOWNS') }}
 
+								{% if multiworld_enabled() %}
+								<tr>
+									<td class="LabelV" style="width: 150px">
+										<span{% if errors.world is defined %} class="red"{% endif %}>Select your world:</span>
+									</td>
+									<td>
+										{% for w in multiworld_worlds() %}
+											<span style="margin-right:15px;" class="OptionContainer">
+												<input type="radio" name="world" id="world{{ w.id }}" value="{{ w.id }}"
+														{% if world is defined and world is not null and world == w.id %} checked="checked"{% endif %}>
+												<label for="world{{ w.id }}">{{ w.name }}</label>
+											</span>
+										{% endfor %}
+										<span class="FormFieldError">{% if errors.world is defined %}{{ errors.world }}{% endif %}</span>
+									</td>
+								</tr>
+								{% endif %}
+
 								</tbody>
 							</table>
 						</div>

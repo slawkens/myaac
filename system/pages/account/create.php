@@ -175,8 +175,9 @@ if($save)
 		$character_sex = isset($_POST['sex']) ? (int)$_POST['sex'] : null;
 		$character_vocation = isset($_POST['vocation']) ? (int)$_POST['vocation'] : null;
 		$character_town = isset($_POST['town']) ? (int)$_POST['town'] : null;
+		$character_world = isset($_POST['world']) && $_POST['world'] !== '' ? (int)$_POST['world'] : null;
 
-		$createCharacter->check($character_name, $character_sex, $character_vocation, $character_town, $errors);
+		$createCharacter->check($character_name, $character_sex, $character_vocation, $character_town, $errors, $character_world);
 	}
 
 	if(empty($errors))
@@ -335,7 +336,7 @@ if($save)
 
 		if(setting('core.account_create_character_create')) {
 			// character creation
-			$character_created = $createCharacter->doCreate($character_name, $character_sex, $character_vocation, $character_town, $new_account, $errors);
+			$character_created = $createCharacter->doCreate($character_name, $character_sex, $character_vocation, $character_town, $new_account, $errors, $character_world);
 			if (!$character_created) {
 				error('There was an error creating your character. Please create your character later in account management page.');
 				error(implode(' ', $errors));
@@ -394,7 +395,8 @@ if($save && setting('core.account_create_character_create')) {
 		'name' => $character_name,
 		'sex' => $character_sex,
 		'vocation' => $character_vocation,
-		'town' => $character_town
+		'town' => $character_town,
+		'world' => $character_world ?? null
 	));
 }
 

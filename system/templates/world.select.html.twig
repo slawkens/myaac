@@ -1,0 +1,18 @@
+{# World selector of a multi-world server: ?world=<id>, 0 for every world. #}
+{% if multiworld_enabled() %}
+<form method="get" action="" class="world-select" style="margin: 0 0 10px 0; text-align: right;">
+	{% for key, value in world_query_params() %}
+	<input type="hidden" name="{{ key }}" value="{{ value }}">
+	{% endfor %}
+	<label for="world_select"><b>World:</b></label>
+	<select id="world_select" name="world" onchange="this.form.submit()">
+		{% if allow_all is not defined or allow_all %}
+		<option value="0">All worlds</option>
+		{% endif %}
+		{% for world in multiworld_worlds() %}
+		<option value="{{ world.id }}"{% if (current is defined ? current : world_selected()) == world.id %} selected{% endif %}>{{ world.name }}</option>
+		{% endfor %}
+	</select>
+	<noscript><input type="submit" value="Show"></noscript>
+</form>
+{% endif %}

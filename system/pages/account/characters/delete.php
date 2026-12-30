@@ -32,7 +32,20 @@ if(isset($_POST['deletecharactersave']) && $_POST['deletecharactersave'] == 1) {
 	}
 
 	$player = new OTS_Player();
-	$player->find($player_name);
+	if (\MyAAC\MultiWorld::enabled()) {
+		// a character of this account; the name can be on it in more than one world
+		$deleteWorld = \MyAAC\MultiWorld::requested();
+		$candidates = $db->query('SELECT `id` FROM `players` WHERE `name` = ' . $db->quote((string)$player_name) . ' AND `account_id` = ' . (int)$account_logged->getId() . ($deleteWorld !== null ? ' AND `world_id` = ' . $deleteWorld : ''))->fetchAll();
+		if (count($candidates) > 1 && empty($errors)) {
+			$errors[] = 'You have a character with this name in more than one world. Select the world.';
+		}
+		elseif (count($candidates) == 1) {
+			$player->load((int)$candidates[0]['id']);
+		}
+	}
+	else {
+		$player->find($player_name);
+	}
 	if(empty($errors) && !$player->isLoaded()) {
 		$errors[] = 'Character with this name doesn\'t exist.';
 	}

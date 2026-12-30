@@ -31,8 +31,11 @@ if($player_name != null) {
 	if (Validator::characterName($player_name)) {
 		$player = Player::query()
 			->where('name', $player_name)
-			->where('account_id', $account_logged->getId())
-			->first();
+			->where('account_id', $account_logged->getId());
+		if (($commentWorld = \MyAAC\MultiWorld::requested()) !== null) {
+			$player->where('world_id', $commentWorld);
+		}
+		$player = $player->first();
 
 		if ($player) {
 			if ($player->is_deleted) {

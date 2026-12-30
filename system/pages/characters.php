@@ -57,7 +57,23 @@ $name = str_replace('/', '', $name);
 $oldName = '';
 
 $player = new OTS_Player();
-$player->find($name);
+// multi-world: a name can exist in several worlds; ?world=<id> chooses one
+$world = \MyAAC\MultiWorld::enabled() ? \MyAAC\MultiWorld::requested() : null;
+if (\MyAAC\MultiWorld::enabled() && $world === null) {
+	$sameName = $db->query('SELECT `id`, `world_id` FROM `players` WHERE `name` = ' . $db->quote($name) . ' ORDER BY `world_id`')->fetchAll();
+	if (count($sameName) > 1) {
+		$links = [];
+		foreach ($sameName as $row) {
+			$links[] = '<li>' . getPlayerLink((int)$row['id']) . ' (' . escapeHtml(\MyAAC\MultiWorld::name($row['world_id'])) . ')</li>';
+		}
+		$twig->display('success.html.twig', [
+			'title' => 'Choose a world',
+			'description' => 'The name <b>' . escapeHtml($name) . '</b> exists in more than one world:<ul>' . implode('', $links) . '</ul>',
+		]);
+		return;
+	}
+}
+$player->find($name, $world);
 if(!$player->isLoaded())
 {
 	$tmp_zmienna = "";
@@ -395,6 +411,7 @@ WHERE killers.death_id = '".$death['id']."' ORDER BY killers.final_hit DESC, kil
 	}
 
 	$twig->display('characters.html.twig', array(
+		'world_name' => \MyAAC\MultiWorld::enabled() ? \MyAAC\MultiWorld::name($player->getWorldId()) : null,
 		'outfit' => isset($outfit) ? $outfit : null,
 		'player' => $player,
 		'account' => $account,
