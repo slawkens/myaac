@@ -1,6 +1,8 @@
 # Changelog
 
-## [1.10.0 - 20.12.2026]
+## [1.10.0 - 24.12.2026]
+
+Merry Christmas, everyone!
 
 Mostly fixes to various bugs and also bump composer dependencies - PHP 8.3 is now required.
 
@@ -15,7 +17,7 @@ Compatible with PHP 8.3 - 8.5.
 * Add 'link' attribute into getTopPlayers function (https://github.com/slawkens/myaac/commit/940c3687e0046d092c8e9a81aa0b02cb1b61bc12)
 
 ### Fixed
-* Validator + Admin Accounts: Fix stored XSS via e-mail address and unescaped error messages (#410, #411)
+* Validator + Admin Accounts: Fix stored XSS via e-mail address and unescaped error messages (#410, #411), by @JV-071
 * Guilds: Validate and escape guild name in change_nick (#409), by Peter Wilfahrt (@p-w)
 * Config: Enhance database config with optional SQL host and port (#404), by @mattyx14
 * Config Lua: Trim value after comment removal in functions.php (#403), by @mattyx14
