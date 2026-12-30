@@ -8,5 +8,5 @@ use MyAAC\TwoFactorAuth\TwoFactorAuth;
 interface AuthGatewayInterface
 {
 	public function __construct(Account $account, TwoFactorAuth $twoFactorAuth);
-	public function verifyCode(string $code): bool;
+	public function isCodeValid(string $code): bool;
 }

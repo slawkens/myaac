@@ -9,6 +9,7 @@ namespace MyAAC\TwoFactorAuth;
 
 use BaconQrCode\Renderer\GDLibRenderer;
 use BaconQrCode\Writer;
+use Carbon\CarbonInterval;
 use MyAAC\Models\Account;
 use MyAAC\Models\AccountTwoFactorEMailCode;
 use MyAAC\TwoFactorAuth\Gateway\AppAuthGateway;
@@ -24,24 +25,23 @@ class TwoFactorAuth
 	// maybe later
 	//const TYPE_SMS = 3;
 
-	const EMAIL_CODE_VALID_UNTIL = 24 * 60 * 60;
-
 	private static self $instance;
 
 	private Account $account;
 	private int $authType;
 	private EmailAuthGateway|AppAuthGateway $authGateway;
 
-	public function __construct(Account|int $account) {
+	public function __construct(Account|int $account)
+	{
 		global $db;
 
 		if (is_int($account)) {
-			$load = ['id', 'email', 'two_factor_type', 'two_factor_secret'];
+			$columns = ['id', 'email', 'two_factor_type', 'two_factor_secret'];
 			if ($db->hasColumn('accounts', 'secret')) {
-				$load[] = 'secret';
+				$columns[] = 'secret';
 			}
 
-			$this->account = Account::find($account, $load);
+			$this->account = Account::find($account, $columns);
 		}
 		else {
 			$this->account = $account;
@@ -98,7 +98,7 @@ class TwoFactorAuth
 
 		if (empty($code)) {
 			if ($this->authType == self::TYPE_EMAIL) {
-				if (!$this->hasRecentEmailCode(15 * 60)) {
+				if (!$this->hasRecentEmailCode()) {
 					$this->resendEmailCode();
 				}
 			}
@@ -109,7 +109,7 @@ class TwoFactorAuth
 			return false;
 		}
 
-		if ($this->getAuthGateway()->verifyCode($code)) {
+		if ($this->getAuthGateway()->isCodeValid($code)) {
 			if ($this->authType === self::TYPE_EMAIL) {
 				$this->deleteOldCodes();
 			}
@@ -129,8 +129,9 @@ class TwoFactorAuth
 			if (!_mail($this->account->email, configLua('serverName') . ' - Failed Two-Factor Authentication Attempt', $mailBody)) {
 				error('An error occurred while sending email. For Admin: More info can be found in system/logs/mailer-error.log');
 			}
-
-			setSession('two_factor_last_attempt_failed_email', time());
+			else {
+				setSession('two_factor_last_attempt_failed_email', time());
+			}
 		}
 
 		define('HIDE_LOGIN_BOX', true);
@@ -177,7 +178,7 @@ class TwoFactorAuth
 			$error = 'Submit a valid two-factor authentication token.';
 
 			if ($this->authType == self::TYPE_EMAIL) {
-				if (!$this->hasRecentEmailCode(15 * 60)) {
+				if (!$this->hasRecentEmailCode()) {
 					$this->resendEmailCode();
 				}
 			}
@@ -185,8 +186,8 @@ class TwoFactorAuth
 			return false;
 		}
 
-		if (!$this->getAuthGateway()->verifyCode($code)) {
-			$error = 'Two-factor authentication failed, token is wrong.';
+		if (!$this->getAuthGateway()->isCodeValid($code)) {
+			$error = 'Two-Factor Authentication failed, token is wrong.';
 
 			return false;
 		}
@@ -195,7 +196,7 @@ class TwoFactorAuth
 			$this->deleteOldCodes();
 		}
 
-		if (!empty($trustedDeviceToken) & !empty($operatingSystem)) {
+		if (!empty($trustedDeviceToken) && !empty($operatingSystem)) {
 			TrustedDevice::register($this->account->getKey(), TrustedDevice::TYPE_CLIENT, $trustedDeviceToken, $operatingSystem);
 		}
 
@@ -255,7 +256,8 @@ class TwoFactorAuth
 		$this->authType = self::TYPE_NONE;
 	}
 
-	public function isActive(?int $authType = null): bool {
+	public function isActive(?int $authType = null): bool
+	{
 		if ($authType !== null) {
 			return $this->authType === $authType;
 		}
@@ -271,7 +273,7 @@ class TwoFactorAuth
 		return $this->authGateway;
 	}
 
-	public function hasRecentEmailCode(int $since = self::EMAIL_CODE_VALID_UNTIL): bool {
+	public function hasRecentEmailCode(int $since = EmailAuthGateway::RESEND_INTERVAL): bool {
 		return AccountTwoFactorEMailCode::where('account_id', '=', $this->account->getKey())->where('created_at', '>', time() - $since)->first() !== null;
 	}
 
@@ -316,6 +318,7 @@ class TwoFactorAuth
 
 		$mailBody = $twig->render('mail.account.two-factor.email-code.html.twig', [
 			'code' => $newCode,
+			'validUntil' => CarbonInterval::seconds(EmailAuthGateway::VALID_UNTIL)->cascade()->forHumans(),
 		]);
 
 		if (!_mail($this->account->email, configLua('serverName') . ' - Requested Authentication Email Code', $mailBody)) {

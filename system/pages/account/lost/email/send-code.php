@@ -20,6 +20,9 @@ if (!$accountLost || !$playerLost || $playerLost->account_id !== $accountLost->i
 elseif (!$accountLost) {
 	$errors[] =  "Invalid player name or E-Mail.";
 }
+elseif ($accountLost->email != $email) {
+	$errors[] = 'Invalid e-mail to account of character <b>' . escapeHtml($character) . '</b>. Try again.';
+}
 elseif ($accountLost->email_next >= time()) {
 	$inSec = (int)$accountLost->email_next - time();
 	$minutesLeft = floor($inSec / 60);
@@ -31,9 +34,6 @@ elseif ($accountLost->email_next >= time()) {
 	$twig->display('error_box.html.twig', [
 		'errors' => ["Account of selected character (<b>" . escapeHtml($character) . "</b>) received e-mail in last $timeRounded minutes. You must wait $timeLeft before you can use Lost Account Interface again."]
 	]);
-}
-elseif ($accountLost->email != $email) {
-	$errors[] = 'Invalid e-mail to account of character <b>' . escapeHtml($character) . '</b>. Try again.';
 }
 else {
 	$newCode = generateRandomString(30, true, false, true);

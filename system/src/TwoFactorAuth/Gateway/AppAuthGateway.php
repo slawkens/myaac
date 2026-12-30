@@ -3,11 +3,10 @@
 namespace MyAAC\TwoFactorAuth\Gateway;
 
 use MyAAC\TwoFactorAuth\Interface\AuthGatewayInterface;
-use OTPHP\TOTP;
 
 class AppAuthGateway extends BaseAuthGateway implements AuthGatewayInterface
 {
-	public function verifyCode(string $code): bool
+	public function isCodeValid(string $code): bool
 	{
 		$otp = $this->twoFactorAuth->initTOTP($this->account->two_factor_secret);
 

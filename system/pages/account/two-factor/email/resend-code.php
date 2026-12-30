@@ -1,32 +1,34 @@
 <?php
 defined('MYAAC') or die('Direct access not allowed!');
 
+use MyAAC\TwoFactorAuth\Gateway\EmailAuthGateway;
+
 require __DIR__ . '/../_base.php';
 
 $from = $_POST['from'] ?? 'login';
-if (!setting('core.mail_enabled') || !setting('core.account_two_factor_email')) {
-	$errors[] = 'Account Two-Factor E-Mail Authentication disabled.';
+if (!in_array($from, ['login', 'enable'])) {
+	$errors[] = 'Invalid request!';
+}
+elseif (!setting('core.mail_enabled') || !setting('core.account_two_factor_email')) {
+	$errors[] = 'Account Two-Factor E-Mail Authentication is disabled.';
 }
 elseif (!$account_logged->isLoaded()) {
 	$errors[] = 'Please login first.';
 }
-elseif ($twoFactorAuth->isActive() && $from == 'enable') {
-	$errors[] = 'Two-factor authentication is already enabled on your account';
+elseif ($twoFactorAuth->isActive() && $from === 'enable') {
+	$errors[] = 'Two-Factor Authentication is already enabled on your account';
 }
-elseif ($twoFactorAuth->hasRecentEmailCode(30 * 60)) {
-	$errors[] = 'Sorry, one email per 30 minutes';
-}
-elseif (!in_array($from, ['login', 'enable'])) {
-	$errors[] = 'Invalid request!';
+elseif ($twoFactorAuth->hasRecentEmailCode()) {
+	$errors[] = sprintf('Sorry, one email per %d minutes', EmailAuthGateway::RESEND_INTERVAL / 60);
 }
 
-if (!empty($errors)) {
+if (empty($errors)) {
+	$twoFactorAuth->resendEmailCode();
+	success('E-Mail code sent! Please check your inbox and SPAM folder.');
+}
+else {
 	$twig->display('error_box.html.twig',  ['errors' => $errors]);
-	return;
 }
-
-$twoFactorAuth->resendEmailCode();
-success('E-Mail code sent! Please check your inbox and SPAM folder.');
 
 $login_account = $_POST['account_login'] ?? '';
 $login_password = $_POST['password_login'] ?? '';

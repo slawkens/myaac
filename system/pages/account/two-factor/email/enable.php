@@ -21,14 +21,14 @@ if (!empty($errors)) {
 	return;
 }
 
-if (!$twoFactorAuth->hasRecentEmailCode(15 * 60)) {
+if (!$twoFactorAuth->hasRecentEmailCode()) {
 	$twoFactorAuth->resendEmailCode();
 }
 
 if (isset($_POST['save'])) {
 	if (!empty($code)) {
 		$twoFactorAuth->setAuthGateway(TwoFactorAuth::TYPE_EMAIL);
-		if ($twoFactorAuth->getAuthGateway()->verifyCode($code)) {
+		if ($twoFactorAuth->getAuthGateway()->isCodeValid($code)) {
 			$serverName = configLua('serverName');
 
 			$twoFactorAuth->enable(TwoFactorAuth::TYPE_EMAIL);
