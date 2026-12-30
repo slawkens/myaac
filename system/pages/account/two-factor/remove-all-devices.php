@@ -11,13 +11,13 @@ require __DIR__ . '/_base.php';
 use MyAAC\TwoFactorAuth\TrustedDevice;
 
 if (!setting('core.mail_enabled') || (!setting('core.account_two_factor_app') && !setting('core.account_two_factor_email'))) {
-	$errors[] = 'Two-factor authentication is not enabled on this server.';
+	$errors[] = 'Two-Factor Authentication is not enabled on this server.';
 }
 elseif (!$account_logged->isLoaded()) {
 	$errors[] = 'Please login first.';
 }
 elseif (!$twoFactorAuth->isActive()) {
-	$errors[] = 'Two-factor authentication is not enabled on your account.';
+	$errors[] = 'Two-Factor Authentication is not enabled on your account.';
 }
 elseif (!isRequestMethod('post')) {
 	$errors[] = 'This page cannot be accessed directly.';

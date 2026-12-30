@@ -7,13 +7,13 @@ defined('MYAAC') or die('Direct access not allowed!');
 require __DIR__ . '/../_base.php';
 
 if (!setting('core.mail_enabled') || !setting('core.account_two_factor_email')) {
-	$errors[] = 'Two-factor authentication is not enabled on this server.';
+	$errors[] = 'Two-Factor E-Mail Authentication is not enabled on this server.';
 }
 elseif (!$account_logged->isLoaded()) {
 	$errors[] = 'Please login first.';
 }
 elseif ($twoFactorAuth->isActive()) {
-	$errors[] = 'Two-factor authentication is already enabled on your account.';
+	$errors[] = 'Two-Factor Authentication is already enabled on your account.';
 }
 
 if (!empty($errors)) {

@@ -10,7 +10,7 @@ if (!$accountLost) {
 	$errors[] = "Player or account of player <b>" . escapeHtml($character) . "</b> doesn't exist.";
 }
 elseif ($accountLost->two_factor_type == TwoFactorAuth::TYPE_NONE) {
-	$errors[] = "Two-factor authentication is not enabled for this account.";
+	$errors[] = "Two-Factor Authentication is not enabled for this account.";
 }
 
 if (!empty($errors)) {
