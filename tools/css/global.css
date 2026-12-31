@@ -38,10 +38,10 @@
 }
 
 .password-toggle[aria-pressed="false"] {
-	background-image: url(/images/icon-password-hide.png);
+	background-image: url(../../images/icon-password-hide.png);
 }
 .password-toggle[aria-pressed="true"] {
-	background-image: url(/images/icon-password-show.png);
+	background-image: url(../../images/icon-password-show.png);
 }
 
 .password-toggle {
