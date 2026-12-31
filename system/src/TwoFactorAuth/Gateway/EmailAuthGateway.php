@@ -15,7 +15,7 @@ class EmailAuthGateway extends BaseAuthGateway implements AuthGatewayInterface
 		return AccountTwoFactorEMailCode
 			::where('account_id', '=', $this->account->getKey())
 			->where('code', $code)
-			->where('created_at', '>', time() - self::VALID_UNTIL)
+			->where('created_at', '>', date('Y-m-d H:i:s', time() - self::VALID_UNTIL))
 			->first() !== null;
 	}
 }
