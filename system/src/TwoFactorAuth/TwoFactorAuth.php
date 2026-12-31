@@ -274,7 +274,7 @@ class TwoFactorAuth
 	}
 
 	public function hasRecentEmailCode(int $since = EmailAuthGateway::RESEND_INTERVAL): bool {
-		return AccountTwoFactorEMailCode::where('account_id', '=', $this->account->getKey())->where('created_at', '>', time() - $since)->first() !== null;
+		return AccountTwoFactorEMailCode::where('account_id', '=', $this->account->getKey())->where('created_at', '>', date('Y-m-d H:i:s', time() - $since))->first() !== null;
 	}
 
 	public function deleteOldCodes(): void {
