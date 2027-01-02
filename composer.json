@@ -21,7 +21,8 @@
         "filp/whoops": "^2.15",
         "php-debugbar/php-debugbar": "^2.0",
         "guzzlehttp/guzzle": "^7.18",
-        "dragonmantank/cron-expression": "3.5",
+        "spomky-labs/otphp": "^11.3",
+        "bacon/bacon-qr-code": "^3.0",
         "devium/toml": "^1.0"
     },
     "require-dev": {

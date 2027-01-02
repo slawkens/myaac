@@ -1,0 +1,20 @@
+<?php
+
+namespace MyAAC\TwoFactorAuth\Gateway;
+
+use MyAAC\TwoFactorAuth\Interface\AuthGatewayInterface;
+
+class AppAuthGateway extends BaseAuthGateway implements AuthGatewayInterface
+{
+	public function isCodeValid(string $code): bool
+	{
+		$otp = $this->twoFactorAuth->initTOTP($this->account->two_factor_secret);
+
+		$timestamp = time();
+		$period = $otp->getPeriod();
+
+		return $otp->verify($code, $timestamp - $period)
+			|| $otp->verify($code, $timestamp)
+			|| $otp->verify($code, $timestamp + $period);
+	}
+}
