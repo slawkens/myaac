@@ -31,8 +31,9 @@ class ExpStages
 
 		foreach ($stages['stage'] as $stage) {
 			$this->stages[] = [
-				'levels' => $stage['minlevel'] . (isset($stage['maxlevel']) ? '-' . $stage['maxlevel'] : '+'),
-				'multiplier' => $stage['multiplier']
+				'minlevel' => $stage['minlevel'] ?? '',
+				'maxlevel' => $stage['maxlevel'] ?? '',
+				'multiplier' => $stage['multiplier'] ?? '',
 			];
 		}
 

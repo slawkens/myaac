@@ -26,9 +26,9 @@ class ExpStages
 		foreach($xml->getElementsByTagName('stage') as $stage)
 		{
 			/** @var \DOMElement $stage */
-			$maxLevel = $stage->getAttribute('maxlevel');
 			$this->stages[] = [
-				'levels' => $stage->getAttribute('minlevel') . (isset($maxLevel[0]) ? '-' . $maxLevel : '+'),
+				'minlevel' => $stage->getAttribute('minlevel'),
+				'maxlevel' => $stage->getAttribute('maxlevel'),
 				'multiplier' => $stage->getAttribute('multiplier')
 			];
 		}

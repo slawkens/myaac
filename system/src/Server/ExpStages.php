@@ -26,7 +26,15 @@ class ExpStages
 
 				$expStages->load();
 
-				return $expStages->get();
+				$stages = $expStages->get();
+
+				foreach ($stages as &$stage) {
+					$stage['minlevel'] = (int) ($stage['minlevel'] ?? '');
+					$stage['maxlevel'] = !empty($stage['maxlevel']) ? (int) $stage['maxlevel'] : null;
+					$stage['levels'] = $stage['minlevel'] . (empty($stage['maxlevel']) ? '+' : '-' . $stage['maxlevel']);
+				}
+
+				return $stages;
 			});
 		}
 
