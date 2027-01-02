@@ -37,9 +37,8 @@ class Config
 				$this->config[$key] = Toml::decode($toml, asArray: true);
 			}
 			catch (\Exception $e) {
-				throw new RuntimeException("Error: Cannot load config/$key.toml. More info in system/logs/error.log file.");
 				log_append('error.log', "[" . __CLASS__ . "] Fatal error: Cannot load config/$key.toml - $file. Error: " . $e->getMessage());
-				return;
+				throw new RuntimeException("Error: Cannot load config/$key.toml. More info in system/logs/error.log file.");
 			}
 		}
 
