@@ -10,7 +10,7 @@
 defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Experience Table';
 
-$experience = array();
+$experience = [];
 $columns = setting('core.experience_table_columns');
 for($i = 0; $i < $columns; $i++) {
 	for($level = $i * setting('core.experience_table_rows') + 1; $level < $i * setting('core.experience_table_rows') + (setting('core.experience_table_rows') + 1); $level++) {
@@ -18,7 +18,10 @@ for($i = 0; $i < $columns; $i++) {
 	}
 }
 
+$stagesObject = new MyAAC\Server\ExpStages();
+$experienceStages = $stagesObject->get();
+
 $twig->display('experience_table.html.twig', array(
-	'experience' => $experience
+	'experience' => $experience,
+	'experienceStages' => $experienceStages
 ));
-?>

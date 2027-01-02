@@ -1,6 +1,77 @@
 This is a list of the experience points that are required to advance to the various levels.
 Remember you can also check the respective skill bar in your skill window of the client to check your progress towards the next level.<br/><br/>
 
+<div style="position: relative; height: 350px; background-color: {{ config.lightborder }};">
+	<canvas id="experience-chart" role="img" aria-label="Experience needed for each level"></canvas>
+</div>
+<br/>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+	(function () {
+		const experience = {{ experience|json_encode|raw }};
+		const compact = new Intl.NumberFormat('en-US', {notation: 'compact'});
+		const stages = {{ experienceStages|default([])|json_encode|raw }};
+		const hasStages = stages.length > 0;
+		const multipliers = Object.keys(experience).map((level) => {
+			const stage = stages.find((s) => +level >= s.minlevel && +level <= (s.maxlevel ?? Infinity));
+			return stage ? stage.multiplier : null;
+		});
+
+		new Chart(document.getElementById('experience-chart'), {
+			type: 'line',
+			data: {
+				labels: Object.keys(experience),
+				datasets: [{
+					label: 'Experience',
+					data: Object.values(experience),
+					borderColor: '#36a2eb',
+					backgroundColor: 'rgba(54, 162, 235, 0.2)',
+					fill: true,
+					pointRadius: 0
+				}, ...(hasStages ? [{
+					label: 'Experience stage',
+					data: multipliers,
+					yAxisID: 'stages',
+					borderColor: '#d9480f',
+					backgroundColor: '#d9480f',
+					stepped: true,
+					pointRadius: 0
+				}] : [])]
+			},
+			options: {
+				maintainAspectRatio: false,
+				interaction: {mode: 'index', intersect: false},
+				plugins: {
+					legend: {display: hasStages},
+					tooltip: {
+						callbacks: {
+							title: (items) => 'Level ' + items[0].label,
+							label: (item) => item.dataset.label + ': ' + (item.dataset.yAxisID === 'stages' ? 'x' : '') + item.parsed.y.toLocaleString('en-US')
+						}
+					}
+				},
+				scales: {
+					x: {title: {display: true, text: 'Level'}},
+					y: {
+						title: {display: true, text: 'Experience'},
+						ticks: {callback: (value) => compact.format(value)}
+					},
+					...(hasStages ? {
+						stages: {
+							position: 'right',
+							beginAtZero: true,
+							title: {display: true, text: 'Stage'},
+							grid: {drawOnChartArea: false},
+							ticks: {callback: (value) => 'x' + value}
+						}
+					} : {})
+				}
+			}
+		});
+	})();
+</script>
+
 <table bgcolor="{{ config.darkborder }}" border="0" cellpadding="4" cellspacing="1" width="100%">
 	<tr bgcolor="{{ config.vdarkborder }}">
 		<td class="white" colspan="5"><b>Experience Table</b></td>
